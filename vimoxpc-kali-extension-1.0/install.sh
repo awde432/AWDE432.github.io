@@ -3,6 +3,9 @@
 # ViMoxPC Kali 扩展包 v1.0.3 在线安装 / 卸载脚本
 # 支持任意 64 位 Kali / Debian（x86_64 / aarch64）
 #
+# 所有命令前面必须带 sudo，不带会在第一步直接退出。
+# 不要用桌面图形鉴权弹窗：密码对了也会被判权限不够。
+#
 # 安装：
 #   curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
 # 卸载（必须带 sudo）：
@@ -31,10 +34,19 @@ have() { command -v "$1" >/dev/null 2>&1; }
 # 弹窗认的是"管理员身份"，即使密码正确也会被判权限不够，看不懂。
 require_root() {
     if [ "$(id -u)" != "0" ]; then
+        echo "" >&2
+        echo "============================================================" >&2
         echo "[ViMoxPC] 错误：$1 必须用 root 执行，当前是普通用户。" >&2
-        echo "[ViMoxPC] 正确写法：" >&2
-        echo "  curl -fsSL $SITE1/install.sh | sudo sh -s -- $2" >&2
-        echo "[ViMoxPC] 不要用图形鉴权弹窗，直接用 sudo。" >&2
+        echo "" >&2
+        echo "  本扩展包所有操作都要写系统目录，命令前面必须加 sudo。" >&2
+        echo "  正确写法：" >&2
+        echo "    curl -fsSL $SITE1/install.sh | sudo sh -s -- $2" >&2
+        echo "  装好之后启动也要 sudo：sudo vimoxpc_Kali_extension" >&2
+        echo "  卸载同样要 sudo：sudo vimoxpc-kali-uninstall" >&2
+        echo "" >&2
+        echo "  不要用桌面弹出的图形鉴权框，那个框认管理员身份，" >&2
+        echo "  密码输对了也会被判权限不够，这不是脚本的问题。" >&2
+        echo "============================================================" >&2
         exit 1
     fi
 }
@@ -172,6 +184,7 @@ UNINSTALL_EOF
 chmod 0755 "$UNINSTALLER"
 
 say "全部完成。"
+say "以后所有操作都要带 sudo，系统目录只有 root 能写。"
 say "前台启动（可按键放行危险命令）：sudo vimoxpc_Kali_extension"
 say "后台常驻（危险命令一律拒绝）：sudo systemctl start vimoxpc-kali-extension"
 say "查看 IP 与端口：sudo vimoxpc_Kali_extension --print-config"
