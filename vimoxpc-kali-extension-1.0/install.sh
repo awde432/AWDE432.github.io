@@ -45,6 +45,36 @@ if [ "$1" = "--uninstall" ] || [ "$1" = "-u" ]; then
     exit 0
 fi
 
+# ---------- 强制警示（1.2.0 未上架） ----------
+warn_red() { printf '\033[1;31m%s\033[0m\n' "$*"; }
+warn_red "############################################################"
+warn_red "#                                                          #"
+warn_red "#   警告：ViMoxPC 1.2.0 版本尚未上架                       #"
+warn_red "#                                                          #"
+warn_red "#   本扩展包（vimoxpc-kali-extension-1.0）仅为开发者测试   #"
+warn_red "#   产物，当前对外正式版本仍是 1.0.1。                     #"
+warn_red "#   普通用户下载安装后也无法与正式版客户端配合使用，       #"
+warn_red "#   下载了也没用。                                         #"
+warn_red "#                                                          #"
+warn_red "#   正式版发布前请勿下载、请勿安装、请勿分发。             #"
+warn_red "#                                                          #"
+warn_red "#   开发测试请继续。                                       #"
+warn_red "############################################################"
+echo ""
+
+if [ -r /dev/tty ]; then
+    printf '\033[1;31m确认已知悉上述提示并继续安装，请输入 YES 后回车（其它任意输入将退出）：\033[0m' > /dev/tty
+    ans=""
+    read ans < /dev/tty || ans=""
+    case "$ans" in
+        YES|yes|Yes) say "已确认，继续 ..." ;;
+        *) echo "[ViMoxPC] 已取消安装。" >&2; exit 1 ;;
+    esac
+else
+    echo "[ViMoxPC] 当前不是交互式终端，无法确认，已终止安装。" >&2
+    exit 1
+fi
+
 # ---------- 环境检查 ----------
 have tar || die "系统缺少 tar，请先 sudo apt install -y tar"
 have python3 || say "警告：未检测到 python3，装好后请 sudo apt install -y python3"
