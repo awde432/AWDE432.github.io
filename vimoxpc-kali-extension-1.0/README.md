@@ -1,14 +1,3 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: 7704eacd33856f435c6c9daab56667e8_4f71ea3eebc911f1961f525400f8a581
-    ReservedCode1: lrkodOBf68NrbejhqxiEM3gd2tcjuLYr33LoQFSAxsz5Q5X4YDQUtugCA/8/E0j9cL1tVY2DF5op+Qht8IyAKkL/6Y6y5qfo+IQUdC5REc6S1mvqDF+DfE5RYijAMH4/Rux+3N+xA7CxTJXeEr9F9YDi8wUyZDOHvpOIX9LJw1rH2IrdoA8MG0TOZT0=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: 7704eacd33856f435c6c9daab56667e8_4f71ea3eebc911f1961f525400f8a581
-    ReservedCode2: lrkodOBf68NrbejhqxiEM3gd2tcjuLYr33LoQFSAxsz5Q5X4YDQUtugCA/8/E0j9cL1tVY2DF5op+Qht8IyAKkL/6Y6y5qfo+IQUdC5REc6S1mvqDF+DfE5RYijAMH4/Rux+3N+xA7CxTJXeEr9F9YDi8wUyZDOHvpOIX9LJw1rH2IrdoA8MG0TOZT0=
----
-
 > [!CAUTION]
 > # 1.2.0 版本未上架，本扩展包仅供开发者测试
 > **普通用户下载了也没用。** 请等到 ViMoxPC 1.2.0 正式上架后再安装本扩展包。
@@ -93,4 +82,3 @@ sudo sh pack-deb.sh
 ```
 
 生成的 deb 可用 `sudo dpkg -i` 安装。
-*（内容由AI生成，仅供参考）*
