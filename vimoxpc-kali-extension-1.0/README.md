@@ -88,7 +88,7 @@ sudo systemctl daemon-reload
 
 1. 下载 `vimoxpc-kali-extension-1.0.3.tar.gz`
 2. 校验：`sha256sum vimoxpc-kali-extension-1.0.3.tar.gz`，应为
-   `0d7d185abacce9682fa95a52674652d9b6bb537f48d36dc330c3b24209d26c9d`
+   `9b2f83cb9793a5656435d54d85e05fe24917f81d2f902803eb998ca7f950597b`
 3. 解包安装（包内自带顶层目录 `vimoxpc-kali-extension-1.0.3/`）：
 
 ```sh
