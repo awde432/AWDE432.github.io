@@ -4,16 +4,40 @@
 > 当前对外正式版本仍是 1.0.1，本目录为内部开发测试产物，不提供使用支持，也不保证与 1.0.1 客户端兼容。
 > 正式版发布前，请勿下载、请勿安装、请勿分发。
 
+> [!IMPORTANT]
+> # 命令前面必须带 `sudo`
+> 本扩展包的安装、卸载、启动全部要写系统目录（`/usr/bin`、`/etc`、`/lib/systemd`），**凡是操作它的命令，前面一律加 `sudo`**。
+> - **不带 sudo**：脚本会在第一步直接退出，提示"必须用 root 执行"，这不是脚本坏了。
+> - **不要用桌面弹出的图形鉴权框**（输管理员密码点"验证"的那个框）。那个框认的是管理员身份，密码完全正确也会被判"权限不够"，这是旧版卸载失败、新版装不上的头号原因。
+> - 正确写法只有三种：`curl -fsSL <地址>/install.sh | sudo sh`、`sudo vimoxpc_Kali_extension`、`sudo vimoxpc-kali-uninstall`。
+> - 终端里用 `sudo` 会要求输入当前用户密码，输入时屏幕不显示字符，输完直接回车即可。
+
 # ViMoxPC Kali 扩展包 v1.0.3（开发者测试版，禁止对外使用）
 
 ViMoxPC 在 Kali 上的配套守护进程。装好后，ViMoxPC 客户端在 IT 命令行里输入 `k <Kali的IP>` 即可连上来执行命令。
 
 支持：所有 64 位 Kali / Debian 系（x86_64 / aarch64）。不需要额外安装任何 Python 第三方库。
 
-## 1.0.3 修了什么（卸载更干净）
+## 装不上新版 / 卸载失败怎么办
+
+先看这条：**不需要先卸载，直接装 1.0.3 就行**。安装过程是覆盖写文件，旧版文件不会造成冲突；`/etc/vimoxpc_kali_extension` 下的配置与证书会保留，客户端指纹不变。
+
+真要先清干净，不要依赖旧版的卸载器（旧版卸载会去调 `systemctl`，从而触发图形鉴权框并误报权限不够），直接手删：
+
+```sh
+sudo systemctl stop vimoxpc-kali-extension
+sudo systemctl disable vimoxpc-kali-extension
+sudo rm -f /usr/bin/vimoxpc_Kali_extension /lib/systemd/system/vimoxpc-kali-extension.service
+sudo rm -rf /usr/share/doc/vimoxpc-kali-extension /etc/vimoxpc_kali_extension
+sudo systemctl daemon-reload
+```
+
+装完 1.0.3 之后就有离线卸载器了：`sudo vimoxpc-kali-uninstall`，一条命令、不联网、不弹鉴权框。
+
+## 1.0.3 修了什么（卸载更干净、sudo 提示更明确）
 - 卸载命令会连配置与证书一起清：`/etc/vimoxpc_kali_extension/`、`/root/.config/vimoxpc_kali_extension/`、各普通用户 `~/.config/vimoxpc_kali_extension/`（非 root 运行的回退目录）。
 - 在线脚本卸载、`sudo vimoxpc-kali-uninstall`、包内 `install.sh --uninstall` 三条路径行为一致。
-- 卸载权限行为保持 1.0.2：非 root 直接提示正确 sudo 写法，不再触发图形鉴权弹窗。
+- 权限行为：非 root 执行时，脚本在读任何系统配置之前就退出，并打印正确的 `sudo` 写法，不再触发图形鉴权弹窗，也不再出现"密码对了还报权限不够"。
 - 注意：证书删掉后重装会生成新证书，ViMoxPC 端首次连接需重新确认一次指纹。
 
 ## 1.0.2 修了什么
@@ -23,7 +47,7 @@ ViMoxPC 在 Kali 上的配套守护进程。装好后，ViMoxPC 客户端在 IT 
 
 ## 一条命令安装
 
-在 Kali 终端里粘贴下面这一行，回车，按提示输入密码即可：
+在 Kali 终端里粘贴下面这一行，回车，按提示输入密码（**`sudo` 不能省**）：
 
 ```sh
 curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
@@ -35,7 +59,7 @@ curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sud
 wget -qO- https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
 ```
 
-脚本会自动完成：下载安装包 → SHA256 校验 → 解包 → 安装到 `/usr/bin/vimoxpc_Kali_extension`。
+脚本会自动完成：检查 root → 下载安装包 → SHA256 校验 → 解包 → 安装到 `/usr/bin/vimoxpc_Kali_extension`。
 下载源依次尝试 GitHub Pages、raw.githubusercontent、jsDelivr CDN，前面不通会自动换下一个。
 
 ## 启动
@@ -61,7 +85,7 @@ sudo vimoxpc_Kali_extension --print-config
 sudo vimoxpc-kali-uninstall
 ```
 
-也可以用在线脚本卸载（注意前面必须带 `sudo`，不带会因权限不足失败）：
+也可以用在线脚本卸载（**前面必须带 `sudo`**，不带会在第一步直接退出）：
 
 ```sh
 curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh -s -- --uninstall
@@ -82,14 +106,14 @@ sudo systemctl daemon-reload
 `/etc/vimoxpc_kali_extension/`、`/root/.config/vimoxpc_kali_extension/` 与各普通用户
 `~/.config/vimoxpc_kali_extension/` 都会删除。想保留配置重装复用，请改用手删步骤（手删不动 /etc）。
 
-> 提示：装和删系统文件都必须 root，请直接用 `sudo`，不要依赖桌面弹出的图形鉴权框——那个框要求的是管理员身份，密码正确也会被判权限不够。
+> 再强调一次：装和删系统文件都必须 root，请直接用 `sudo`，不要依赖桌面弹出的图形鉴权框。
 
 ## 手动安装（不想用在线脚本时）
 
 1. 下载 `vimoxpc-kali-extension-1.0.3.tar.gz`
 2. 校验：`sha256sum vimoxpc-kali-extension-1.0.3.tar.gz`，应为
    `9b2f83cb9793a5656435d54d85e05fe24917f81d2f902803eb998ca7f950597b`
-3. 解包安装（包内自带顶层目录 `vimoxpc-kali-extension-1.0.3/`）：
+3. 解包安装（包内自带顶层目录 `vimoxpc-kali-extension-1.0.3/`，最后一条命令的 `sudo` 同样不能省）：
 
 ```sh
 tar xzf vimoxpc-kali-extension-1.0.3.tar.gz
