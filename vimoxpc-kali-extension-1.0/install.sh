@@ -1,6 +1,6 @@
 #!/bin/sh
 # ============================================================
-# ViMoxPC Kali 扩展包 v1.0.2 在线安装 / 卸载脚本
+# ViMoxPC Kali 扩展包 v1.0.3 在线安装 / 卸载脚本
 # 支持任意 64 位 Kali / Debian（x86_64 / aarch64）
 #
 # 安装：
@@ -13,8 +13,8 @@
 set -e
 
 SITE_DIR="vimoxpc-kali-extension-1.0"
-PKG="vimoxpc-kali-extension-1.0.2.tar.gz"
-PKG_SHA256="ef610cbace540fb2fd380fe16a199d1a8878fce9b951aa9a9b67640d8c270937"
+PKG="vimoxpc-kali-extension-1.0.3.tar.gz"
+PKG_SHA256="0d7d185abacce9682fa95a52674652d9b6bb537f48d36dc330c3b24209d26c9d"
 
 SITE1="https://awde432.github.io/$SITE_DIR"
 SITE2="https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/$SITE_DIR"
@@ -39,6 +39,17 @@ require_root() {
     fi
 }
 
+# 清配置与证书：系统级 + root + 各普通用户家目录下的回退目录
+purge_config() {
+    rm -rf /etc/vimoxpc_kali_extension
+    rm -rf /root/.config/vimoxpc_kali_extension
+    [ -n "$HOME" ] && rm -rf "$HOME/.config/vimoxpc_kali_extension"
+    for h in /home/*; do
+        [ -d "$h" ] && rm -rf "$h/.config/vimoxpc_kali_extension"
+    done
+    return 0
+}
+
 # ---------- 卸载 ----------
 if [ "$1" = "--uninstall" ] || [ "$1" = "-u" ]; then
     require_root "卸载" "--uninstall"
@@ -52,9 +63,9 @@ if [ "$1" = "--uninstall" ] || [ "$1" = "-u" ]; then
     rm -rf /usr/share/doc/vimoxpc-kali-extension
     rm -f "$UNINSTALLER"
     have systemctl && systemctl daemon-reload 2>/dev/null || true
-    say "已卸载（程序、服务、文档、卸载器均已清除）。"
-    say "配置与证书仍在 /etc/vimoxpc_kali_extension"
-    say "要连配置一起清：sudo rm -rf /etc/vimoxpc_kali_extension"
+    purge_config
+    say "已卸载：程序、服务、文档、卸载器、配置与证书均已清除。"
+    say "提示：证书已删除，重装后会生成新证书，ViMoxPC 端首次连接需重新确认指纹。"
     exit 0
 fi
 
@@ -125,10 +136,11 @@ fi
 
 # ---------- 解包并安装 ----------
 tar -xzf "$TMPD/$PKG" -C "$TMPD" || die "解包失败，安装包可能损坏"
-[ -f "$TMPD/install.sh" ] || die "安装包不完整，缺少 install.sh"
+PKG_INSTALL=$(find "$TMPD" -maxdepth 2 -name install.sh -type f | head -n 1)
+[ -n "$PKG_INSTALL" ] || die "安装包不完整，缺少 install.sh"
 
 say "开始安装 ..."
-sh "$TMPD/install.sh"
+sh "$PKG_INSTALL"
 
 # ---------- 落地离线卸载器：以后一条短命令，不联网、不走鉴权弹窗 ----------
 cat > "$UNINSTALLER" <<'UNINSTALL_EOF'
@@ -148,8 +160,14 @@ rm -f /lib/systemd/system/vimoxpc-kali-extension.service
 rm -rf /usr/share/doc/vimoxpc-kali-extension
 rm -f /usr/bin/vimoxpc-kali-uninstall
 command -v systemctl >/dev/null 2>&1 && systemctl daemon-reload 2>/dev/null || true
-echo "已卸载。配置与证书保留在 /etc/vimoxpc_kali_extension"
-echo "要彻底清除：sudo rm -rf /etc/vimoxpc_kali_extension"
+rm -rf /etc/vimoxpc_kali_extension
+rm -rf /root/.config/vimoxpc_kali_extension
+[ -n "$HOME" ] && rm -rf "$HOME/.config/vimoxpc_kali_extension"
+for h in /home/*; do
+    [ -d "$h" ] && rm -rf "$h/.config/vimoxpc_kali_extension"
+done
+echo "已卸载：程序、服务、文档、卸载器、配置与证书均已清除。"
+echo "提示：证书已删除，重装后会生成新证书，ViMoxPC 端首次连接需重新确认指纹。"
 UNINSTALL_EOF
 chmod 0755 "$UNINSTALLER"
 

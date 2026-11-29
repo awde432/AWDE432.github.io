@@ -4,11 +4,17 @@
 > 当前对外正式版本仍是 1.0.1，本目录为内部开发测试产物，不提供使用支持，也不保证与 1.0.1 客户端兼容。
 > 正式版发布前，请勿下载、请勿安装、请勿分发。
 
-# ViMoxPC Kali 扩展包 v1.0.2（开发者测试版，禁止对外使用）
+# ViMoxPC Kali 扩展包 v1.0.3（开发者测试版，禁止对外使用）
 
 ViMoxPC 在 Kali 上的配套守护进程。装好后，ViMoxPC 客户端在 IT 命令行里输入 `k <Kali的IP>` 即可连上来执行命令。
 
 支持：所有 64 位 Kali / Debian 系（x86_64 / aarch64）。不需要额外安装任何 Python 第三方库。
+
+## 1.0.3 修了什么（卸载更干净）
+- 卸载命令会连配置与证书一起清：`/etc/vimoxpc_kali_extension/`、`/root/.config/vimoxpc_kali_extension/`、各普通用户 `~/.config/vimoxpc_kali_extension/`（非 root 运行的回退目录）。
+- 在线脚本卸载、`sudo vimoxpc-kali-uninstall`、包内 `install.sh --uninstall` 三条路径行为一致。
+- 卸载权限行为保持 1.0.2：非 root 直接提示正确 sudo 写法，不再触发图形鉴权弹窗。
+- 注意：证书删掉后重装会生成新证书，ViMoxPC 端首次连接需重新确认一次指纹。
 
 ## 1.0.2 修了什么
 
@@ -72,7 +78,9 @@ sudo rm -rf /usr/share/doc/vimoxpc-kali-extension
 sudo systemctl daemon-reload
 ```
 
-配置与证书保留在 `/etc/vimoxpc_kali_extension`，要彻底清除再执行 `sudo rm -rf /etc/vimoxpc_kali_extension`。
+上面两条卸载命令（以及包内 `sudo sh install.sh --uninstall`）**默认连配置与证书一起清**：
+`/etc/vimoxpc_kali_extension/`、`/root/.config/vimoxpc_kali_extension/` 与各普通用户
+`~/.config/vimoxpc_kali_extension/` 都会删除。想保留配置重装复用，请改用手删步骤（手删不动 /etc）。
 
 > 提示：装和删系统文件都必须 root，请直接用 `sudo`，不要依赖桌面弹出的图形鉴权框——那个框要求的是管理员身份，密码正确也会被判权限不够。
 

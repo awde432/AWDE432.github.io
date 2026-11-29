@@ -1,4 +1,4 @@
 350f7ed1cb3feb9cc2e185d365be565f59e4ee2a1a9f02d1f2e77e4bfef0b1cb  vimoxpc-kali-extension/usr/bin/vimoxpc_Kali_extension
 a16e6aae4cd4c539dc8365a8987ba9944dafab99ace0dd1ffc9b040d4a6b16d3  vimoxpc-kali-extension/lib/systemd/system/vimoxpc-kali-extension.service
-4803579a1537a15183a48b80f7f535940d33c833bbfa58fe9f0f5ebfd52e13e5  vimoxpc-kali-extension/usr/share/doc/vimoxpc-kali-extension/README.md
+fadb40c1ee5cc835a05bc4a1933303e3ed18935b78ece1db6e3271a13ca2efb7  vimoxpc-kali-extension/usr/share/doc/vimoxpc-kali-extension/README.md
 716de0f9ec3d9d64383824db4151eb27f8ecfd1de3e95defcb68ac21f77365ae  vimoxpc-kali-extension/DEBIAN/control
