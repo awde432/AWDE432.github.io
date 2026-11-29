@@ -49,11 +49,32 @@ sudo vimoxpc_Kali_extension --print-config
 
 ## 卸载
 
+装好之后系统里会有一个卸载器，一条命令即可：
+
 ```sh
-bash <(curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh) --uninstall
+sudo vimoxpc-kali-uninstall
+```
+
+也可以用在线脚本卸载（注意前面必须带 `sudo`，不带会因权限不足失败）：
+
+```sh
+curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh -s -- --uninstall
+```
+
+完全手删（不依赖任何脚本）：
+
+```sh
+sudo systemctl stop vimoxpc-kali-extension
+sudo systemctl disable vimoxpc-kali-extension
+sudo rm -f /usr/bin/vimoxpc_Kali_extension
+sudo rm -f /lib/systemd/system/vimoxpc-kali-extension.service
+sudo rm -rf /usr/share/doc/vimoxpc-kali-extension
+sudo systemctl daemon-reload
 ```
 
 配置与证书保留在 `/etc/vimoxpc_kali_extension`，要彻底清除再执行 `sudo rm -rf /etc/vimoxpc_kali_extension`。
+
+> 提示：装和删系统文件都必须 root，请直接用 `sudo`，不要依赖桌面弹出的图形鉴权框——那个框要求的是管理员身份，密码正确也会被判权限不够。
 
 ## 手动安装（不想用在线脚本时）
 

@@ -1,13 +1,13 @@
 #!/bin/sh
 # ============================================================
-# ViMoxPC Kali 扩展包 v1.0.2 在线安装脚本
+# ViMoxPC Kali 扩展包 v1.0.2 在线安装 / 卸载脚本
 # 支持任意 64 位 Kali / Debian（x86_64 / aarch64）
+#
 # 安装：
 #   curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
-# 没有 curl 就用 wget：
-#   wget -qO- https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
-# 卸载：
-#   bash <(curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh) --uninstall
+# 卸载（必须带 sudo）：
+#   curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh -s -- --uninstall
+# 装好之后也可以直接：sudo vimoxpc-kali-uninstall
 # ============================================================
 
 set -e
@@ -16,19 +16,33 @@ SITE_DIR="vimoxpc-kali-extension-1.0"
 PKG="vimoxpc-kali-extension-1.0.2.tar.gz"
 PKG_SHA256="ef610cbace540fb2fd380fe16a199d1a8878fce9b951aa9a9b67640d8c270937"
 
-# 下载来源：依次尝试，前面失败自动换下一条
 SITE1="https://awde432.github.io/$SITE_DIR"
 SITE2="https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/$SITE_DIR"
 SITE3="https://cdn.jsdelivr.net/gh/awde432/AWDE432.github.io@main/$SITE_DIR"
 
-say() { echo "[ViMoxPC] $*"; }
+UNINSTALLER=/usr/bin/vimoxpc-kali-uninstall
 
+say() { echo "[ViMoxPC] $*"; }
 die() { echo "[ViMoxPC] 错误：$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# 权限闸门：必须在任何 systemctl 调用之前判断。
+# 否则普通用户执行时，systemctl 会触发 polkit 鉴权弹窗，
+# 弹窗认的是"管理员身份"，即使密码正确也会被判权限不够，看不懂。
+require_root() {
+    if [ "$(id -u)" != "0" ]; then
+        echo "[ViMoxPC] 错误：$1 必须用 root 执行，当前是普通用户。" >&2
+        echo "[ViMoxPC] 正确写法：" >&2
+        echo "  curl -fsSL $SITE1/install.sh | sudo sh -s -- $2" >&2
+        echo "[ViMoxPC] 不要用图形鉴权弹窗，直接用 sudo。" >&2
+        exit 1
+    fi
+}
+
 # ---------- 卸载 ----------
 if [ "$1" = "--uninstall" ] || [ "$1" = "-u" ]; then
-    say "开始卸载 ViMoxPC Kali 扩展包..."
+    require_root "卸载" "--uninstall"
+    say "开始卸载 ViMoxPC Kali 扩展包 ..."
     if have systemctl; then
         systemctl stop vimoxpc-kali-extension 2>/dev/null || true
         systemctl disable vimoxpc-kali-extension 2>/dev/null || true
@@ -36,31 +50,29 @@ if [ "$1" = "--uninstall" ] || [ "$1" = "-u" ]; then
     rm -f /usr/bin/vimoxpc_Kali_extension
     rm -f /lib/systemd/system/vimoxpc-kali-extension.service
     rm -rf /usr/share/doc/vimoxpc-kali-extension
+    rm -f "$UNINSTALLER"
     have systemctl && systemctl daemon-reload 2>/dev/null || true
-    say "已卸载。配置与证书仍保存在 /etc/vimoxpc_kali_extension"
-    say "如需彻底清除：sudo rm -rf /etc/vimoxpc_kali_extension ~/.config/vimoxpc_kali_extension"
+    say "已卸载（程序、服务、文档、卸载器均已清除）。"
+    say "配置与证书仍在 /etc/vimoxpc_kali_extension"
+    say "要连配置一起清：sudo rm -rf /etc/vimoxpc_kali_extension"
     exit 0
 fi
+
+require_root "安装" ""
 
 # ---------- 前置警告：客户端 1.2.0 未上架 ----------
 warn_red() { printf '\033[1;31m%s\033[0m\n' "$*"; }
 warn_red "############################################################"
-warn_red "#                                                          #"
 warn_red "#   警告：ViMoxPC 1.2.0 版本尚未发布                       #"
-warn_red "#                                                          #"
 warn_red "#   本扩展包（vimoxpc-kali-extension-1.0.2）                #"
 warn_red "#   仅供开发者测试，现有对外正式版本为 1.0.1。             #"
-warn_red "#   普通用户下载安装后也无法与正式版客户端配合使用，       #"
-warn_red "#   下载了也没用。                                         #"
-warn_red "#                                                          #"
+warn_red "#   普通用户装了也配不上正式版客户端，下载了也没用。       #"
 warn_red "#   正式版发布前请勿下载、请勿安装、请勿分发。             #"
-warn_red "#                                                          #"
-warn_red "#   开发测试请继续。                                       #"
 warn_red "############################################################"
 echo ""
 
 if [ -r /dev/tty ]; then
-    printf '\033[1;31m确认已知悉上述提示并继续安装，请输入 YES 后回车（其它任意输入将退出）：\033[0m' > /dev/tty
+    printf '确认已知悉并继续安装，输入 YES 回车（其它任意输入退出）：' > /dev/tty
     ans=""
     read ans < /dev/tty || ans=""
     case "$ans" in
@@ -68,7 +80,7 @@ if [ -r /dev/tty ]; then
         *) echo "[ViMoxPC] 已取消安装。" >&2; exit 1 ;;
     esac
 else
-    echo "[ViMoxPC] 当前不是交互式终端，无法确认，已终止安装。" >&2
+    echo "[ViMoxPC] 非交互终端，无法确认，已终止。" >&2
     exit 1
 fi
 
@@ -100,14 +112,12 @@ for site in "$SITE1" "$SITE2" "$SITE3"; do
     fi
     say "该源不可用，换下一个 ..."
 done
-[ "$ok" = "1" ] || die "所有下载源都失败。请检查网络，或改用手机热点后重试。"
+[ "$ok" = "1" ] || die "所有下载源都失败，请检查网络或换手机热点重试。"
 
 # ---------- 完整性校验 ----------
 if have sha256sum; then
     actual=$(sha256sum "$TMPD/$PKG" | awk '{print $1}')
-    if [ "$actual" != "$PKG_SHA256" ]; then
-        die "安装包 SHA256 校验失败（可能下载被截断或被篡改），请重新执行安装命令。"
-    fi
+    [ "$actual" = "$PKG_SHA256" ] || die "安装包 SHA256 校验失败，请重新执行安装命令。"
     say "完整性校验：通过"
 else
     say "完整性校验：跳过（系统无 sha256sum）"
@@ -115,12 +125,36 @@ fi
 
 # ---------- 解包并安装 ----------
 tar -xzf "$TMPD/$PKG" -C "$TMPD" || die "解包失败，安装包可能损坏"
-[ -f "$TMPD/install.sh" ] || die "安装包内容不完整，缺少 install.sh"
+[ -f "$TMPD/install.sh" ] || die "安装包不完整，缺少 install.sh"
 
 say "开始安装 ..."
 sh "$TMPD/install.sh"
 
+# ---------- 落地离线卸载器：以后一条短命令，不联网、不走鉴权弹窗 ----------
+cat > "$UNINSTALLER" <<'UNINSTALL_EOF'
+#!/bin/sh
+# ViMoxPC Kali 扩展包离线卸载器
+set -e
+if [ "$(id -u)" != "0" ]; then
+    echo "需要 root：sudo vimoxpc-kali-uninstall" >&2
+    exit 1
+fi
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl stop vimoxpc-kali-extension 2>/dev/null || true
+    systemctl disable vimoxpc-kali-extension 2>/dev/null || true
+fi
+rm -f /usr/bin/vimoxpc_Kali_extension
+rm -f /lib/systemd/system/vimoxpc-kali-extension.service
+rm -rf /usr/share/doc/vimoxpc-kali-extension
+rm -f /usr/bin/vimoxpc-kali-uninstall
+command -v systemctl >/dev/null 2>&1 && systemctl daemon-reload 2>/dev/null || true
+echo "已卸载。配置与证书保留在 /etc/vimoxpc_kali_extension"
+echo "要彻底清除：sudo rm -rf /etc/vimoxpc_kali_extension"
+UNINSTALL_EOF
+chmod 0755 "$UNINSTALLER"
+
 say "全部完成。"
-say "前台启动（可在 Kali 本机按 y 放行危险命令）：sudo vimoxpc_Kali_extension"
-say "后台常驻（无终端，危险命令一律自动拒绝）：sudo systemctl start vimoxpc-kali-extension"
-say "查看本机 IP 与端口：sudo vimoxpc_Kali_extension --print-config"
+say "前台启动（可按键放行危险命令）：sudo vimoxpc_Kali_extension"
+say "后台常驻（危险命令一律拒绝）：sudo systemctl start vimoxpc-kali-extension"
+say "查看 IP 与端口：sudo vimoxpc_Kali_extension --print-config"
+say "以后卸载：sudo vimoxpc-kali-uninstall"
