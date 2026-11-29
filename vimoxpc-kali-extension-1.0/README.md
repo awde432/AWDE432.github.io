@@ -86,15 +86,14 @@ sudo systemctl daemon-reload
 
 ## 手动安装（不想用在线脚本时）
 
-1. 下载 `vimoxpc-kali-extension-1.0.2.tar.gz`
-2. 校验：`sha256sum vimoxpc-kali-extension-1.0.2.tar.gz`，应为
-   `ef610cbace540fb2fd380fe16a199d1a8878fce9b951aa9a9b67640d8c270937`
-3. 解包安装：
+1. 下载 `vimoxpc-kali-extension-1.0.3.tar.gz`
+2. 校验：`sha256sum vimoxpc-kali-extension-1.0.3.tar.gz`，应为
+   `0d7d185abacce9682fa95a52674652d9b6bb537f48d36dc330c3b24209d26c9d`
+3. 解包安装（包内自带顶层目录 `vimoxpc-kali-extension-1.0.3/`）：
 
 ```sh
-mkdir -p vimoxpc-kali-extension-1.0.2
-tar -xzf vimoxpc-kali-extension-1.0.2.tar.gz -C vimoxpc-kali-extension-1.0.2
-cd vimoxpc-kali-extension-1.0.2
+tar xzf vimoxpc-kali-extension-1.0.3.tar.gz
+cd vimoxpc-kali-extension-1.0.3
 sudo sh install.sh
 ```
 
@@ -103,18 +102,17 @@ sudo sh install.sh
 | 文件 | 用途 |
 | --- | --- |
 | `install.sh` | 在线一键安装 / 卸载脚本（本文档第一条命令用的就是它） |
-| `vimoxpc-kali-extension-1.0.2.tar.gz` | 完整安装包（含守护进程、systemd 单元、deb 目录树、包内 SHA256SUMS） |
+| `vimoxpc-kali-extension-1.0.3.tar.gz` | 完整安装包（含守护进程、systemd 单元、deb 目录树、包内 SHA256SUMS） |
 | `SHA256SUMS` | 包内文件校验清单 |
-| `vimoxpc-kali-extension/` | 安装包内的实际文件树（仅解包后出现） |
+| `vimoxpc-kali-extension/` | 安装包内的实际文件树（解包后在 `vimoxpc-kali-extension-1.0.3/` 下出现） |
 
 ## 打包成 deb（可选）
 
 包内根目录的 `vimoxpc-kali-extension/` 就是标准 deb 目录树，在 Kali 上执行：
 
 ```sh
-mkdir -p build
-tar -xzf vimoxpc-kali-extension-1.0.2.tar.gz -C build
-cd build
-sudo dpkg-deb --build vimoxpc-kali-extension vimoxpc-kali-extension_1.0.2_amd64.deb
-sudo dpkg -i vimoxpc-kali-extension_1.0.2_amd64.deb
+tar xzf vimoxpc-kali-extension-1.0.3.tar.gz
+cd vimoxpc-kali-extension-1.0.3
+sudo dpkg-deb --build vimoxpc-kali-extension vimoxpc-kali-extension_1.0.3_amd64.deb
+sudo dpkg -i vimoxpc-kali-extension_1.0.3_amd64.deb
 ```
