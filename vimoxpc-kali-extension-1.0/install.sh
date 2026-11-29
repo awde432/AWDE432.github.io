@@ -1,23 +1,10 @@
 #!/bin/sh
-# ============================================================
-# ViMoxPC Kali 扩展包 v1.0.3 在线安装 / 卸载脚本
-# 支持任意 64 位 Kali / Debian（x86_64 / aarch64）
-#
-# 所有命令前面必须带 sudo，不带会在第一步直接退出。
-# 不要用桌面图形鉴权弹窗：密码对了也会被判权限不够。
-#
-# 安装：
-#   curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
-# 卸载（必须带 sudo）：
-#   curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh -s -- --uninstall
-# 装好之后也可以直接：sudo vimoxpc-kali-uninstall
-# ============================================================
 
 set -e
 
 SITE_DIR="vimoxpc-kali-extension-1.0"
 PKG="vimoxpc-kali-extension-1.0.3.tar.gz"
-PKG_SHA256="9b2f83cb9793a5656435d54d85e05fe24917f81d2f902803eb998ca7f950597b"
+PKG_SHA256="d7591b85d4ad41bd55be0a4bece9654c3eea4a39249c4031e8a4b5aec52bcfd5"
 
 SITE1="https://awde432.github.io/$SITE_DIR"
 SITE2="https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/$SITE_DIR"
@@ -29,9 +16,6 @@ say() { echo "[ViMoxPC] $*"; }
 die() { echo "[ViMoxPC] 错误：$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# 权限闸门：必须在任何 systemctl 调用之前判断。
-# 否则普通用户执行时，systemctl 会触发 polkit 鉴权弹窗，
-# 弹窗认的是"管理员身份"，即使密码正确也会被判权限不够，看不懂。
 require_root() {
     if [ "$(id -u)" != "0" ]; then
         echo "" >&2
@@ -51,7 +35,6 @@ require_root() {
     fi
 }
 
-# 清配置与证书：系统级 + root + 各普通用户家目录下的回退目录
 purge_config() {
     rm -rf /etc/vimoxpc_kali_extension
     rm -rf /root/.config/vimoxpc_kali_extension
@@ -62,7 +45,6 @@ purge_config() {
     return 0
 }
 
-# ---------- 卸载 ----------
 if [ "$1" = "--uninstall" ] || [ "$1" = "-u" ]; then
     require_root "卸载" "--uninstall"
     say "开始卸载 ViMoxPC Kali 扩展包 ..."
@@ -83,7 +65,6 @@ fi
 
 require_root "安装" ""
 
-# ---------- 前置警告：客户端 1.2.0 未上架 ----------
 warn_red() { printf '\033[1;31m%s\033[0m\n' "$*"; }
 warn_red "############################################################"
 warn_red "#   警告：ViMoxPC 1.2.0 版本尚未发布                       #"
@@ -107,12 +88,10 @@ else
     exit 1
 fi
 
-# ---------- 环境检查 ----------
 have tar || die "系统缺少 tar，请先 sudo apt install -y tar"
 have python3 || say "警告：未检测到 python3，装好后请 sudo apt install -y python3"
 have openssl || say "警告：未检测到 openssl，装好后请 sudo apt install -y openssl"
 
-# ---------- 下载器 ----------
 if have curl; then
     fetch() { curl -fsSL --connect-timeout 15 --retry 2 -o "$2" "$1"; }
 elif have wget; then
@@ -125,7 +104,6 @@ TMPD=$(mktemp -d /tmp/vimoxpc-kali-ext.XXXXXX) || die "无法创建临时目录"
 cleanup() { rm -rf "$TMPD"; }
 trap cleanup EXIT INT TERM
 
-# ---------- 下载安装包（多源回退） ----------
 ok=0
 for site in "$SITE1" "$SITE2" "$SITE3"; do
     say "正在下载：$site/$PKG"
@@ -137,7 +115,6 @@ for site in "$SITE1" "$SITE2" "$SITE3"; do
 done
 [ "$ok" = "1" ] || die "所有下载源都失败，请检查网络或换手机热点重试。"
 
-# ---------- 完整性校验 ----------
 if have sha256sum; then
     actual=$(sha256sum "$TMPD/$PKG" | awk '{print $1}')
     [ "$actual" = "$PKG_SHA256" ] || die "安装包 SHA256 校验失败，请重新执行安装命令。"
@@ -146,7 +123,6 @@ else
     say "完整性校验：跳过（系统无 sha256sum）"
 fi
 
-# ---------- 解包并安装 ----------
 tar -xzf "$TMPD/$PKG" -C "$TMPD" || die "解包失败，安装包可能损坏"
 PKG_INSTALL=$(find "$TMPD" -maxdepth 2 -name install.sh -type f | head -n 1)
 [ -n "$PKG_INSTALL" ] || die "安装包不完整，缺少 install.sh"
@@ -154,10 +130,8 @@ PKG_INSTALL=$(find "$TMPD" -maxdepth 2 -name install.sh -type f | head -n 1)
 say "开始安装 ..."
 sh "$PKG_INSTALL"
 
-# ---------- 落地离线卸载器：以后一条短命令，不联网、不走鉴权弹窗 ----------
 cat > "$UNINSTALLER" <<'UNINSTALL_EOF'
 #!/bin/sh
-# ViMoxPC Kali 扩展包离线卸载器
 set -e
 if [ "$(id -u)" != "0" ]; then
     echo "需要 root：sudo vimoxpc-kali-uninstall" >&2

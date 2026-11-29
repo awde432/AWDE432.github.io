@@ -1,6 +1,4 @@
 #!/bin/sh
-# ViMoxPC Kali 扩展包 1.0.4 在线编译入口
-# 用法：curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/build/build-remote.sh | sudo sh
 set -e
 
 [ "$(id -u)" = 0 ] || { echo "请用 sudo 运行" >&2; exit 1; }
@@ -10,7 +8,7 @@ if ! command -v curl >/dev/null 2>&1; then
     DEBIAN_FRONTEND=noninteractive apt-get install -y curl
 fi
 
-WANT=8629df377b17fc2b264fc8a48d5a672e0565bac8a44ae8b1465c206ff3bbdc94
+WANT=c095e6bd9e54b4a65c3de9f07a27599f22135a737653f1c8b2d29b708468eff8
 d=/tmp/vimox-kit
 tgz=/tmp/vimox-kali-buildkit.tar.gz
 rm -rf "$d"
