@@ -1,37 +1,34 @@
 #!/bin/sh
 # ============================================================
-# ViMoxPC Kali 扩展包 一键在线安装脚本（v1.0）
-# 支持环境：所有 64 位 Kali / Debian 系（x86_64 / aarch64）
-#
-# 客户只需在 Kali 终端粘贴一条命令：
+# ViMoxPC Kali 扩展包 v1.0.2 在线安装脚本
+# 支持任意 64 位 Kali / Debian（x86_64 / aarch64）
+# 安装：
 #   curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
-#
 # 没有 curl 就用 wget：
 #   wget -qO- https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
-#
 # 卸载：
 #   bash <(curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh) --uninstall
 # ============================================================
+
 set -e
 
-NAME="vimoxpc-kali-extension-1.0"
-PKG="$NAME.tar.gz"
-PKG_SHA256="d05691e2667e25cbd5cdb6a26ed9ed667d552874bf46f67387b4c3e526eaeae0"
+SITE_DIR="vimoxpc-kali-extension-1.0"
+PKG="vimoxpc-kali-extension-1.0.2.tar.gz"
+PKG_SHA256="ef610cbace540fb2fd380fe16a199d1a8878fce9b951aa9a9b67640d8c270937"
 
-# 下载源：依次尝试，前面失败自动换下一个
-SITE1="https://awde432.github.io/$NAME"
-SITE2="https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/$NAME"
-SITE3="https://cdn.jsdelivr.net/gh/awde432/AWDE432.github.io@main/$NAME"
+# 下载来源：依次尝试，前面失败自动换下一条
+SITE1="https://awde432.github.io/$SITE_DIR"
+SITE2="https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/$SITE_DIR"
+SITE3="https://cdn.jsdelivr.net/gh/awde432/AWDE432.github.io@main/$SITE_DIR"
 
 say() { echo "[ViMoxPC] $*"; }
+
 die() { echo "[ViMoxPC] 错误：$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-[ "$(id -u)" = "0" ] || die "需要 root 权限，请用：curl -fsSL <本脚本地址> | sudo sh"
-
 # ---------- 卸载 ----------
 if [ "$1" = "--uninstall" ] || [ "$1" = "-u" ]; then
-    say "开始卸载 ViMoxPC Kali 扩展包 ..."
+    say "开始卸载 ViMoxPC Kali 扩展包..."
     if have systemctl; then
         systemctl stop vimoxpc-kali-extension 2>/dev/null || true
         systemctl disable vimoxpc-kali-extension 2>/dev/null || true
@@ -40,19 +37,19 @@ if [ "$1" = "--uninstall" ] || [ "$1" = "-u" ]; then
     rm -f /lib/systemd/system/vimoxpc-kali-extension.service
     rm -rf /usr/share/doc/vimoxpc-kali-extension
     have systemctl && systemctl daemon-reload 2>/dev/null || true
-    say "已卸载。配置与证书仍保留在 /etc/vimoxpc_kali_extension"
-    say "如需一并清除：sudo rm -rf /etc/vimoxpc_kali_extension ~/.config/vimoxpc_kali_extension"
+    say "已卸载。配置与证书仍保存在 /etc/vimoxpc_kali_extension"
+    say "如需彻底清除：sudo rm -rf /etc/vimoxpc_kali_extension ~/.config/vimoxpc_kali_extension"
     exit 0
 fi
 
-# ---------- 强制警示（1.2.0 未上架） ----------
+# ---------- 前置警告：客户端 1.2.0 未上架 ----------
 warn_red() { printf '\033[1;31m%s\033[0m\n' "$*"; }
 warn_red "############################################################"
 warn_red "#                                                          #"
-warn_red "#   警告：ViMoxPC 1.2.0 版本尚未上架                       #"
+warn_red "#   警告：ViMoxPC 1.2.0 版本尚未发布                       #"
 warn_red "#                                                          #"
-warn_red "#   本扩展包（vimoxpc-kali-extension-1.0）仅为开发者测试   #"
-warn_red "#   产物，当前对外正式版本仍是 1.0.1。                     #"
+warn_red "#   本扩展包（vimoxpc-kali-extension-1.0.2）                #"
+warn_red "#   仅供开发者测试，现有对外正式版本为 1.0.1。             #"
 warn_red "#   普通用户下载安装后也无法与正式版客户端配合使用，       #"
 warn_red "#   下载了也没用。                                         #"
 warn_red "#                                                          #"
@@ -83,10 +80,8 @@ have openssl || say "警告：未检测到 openssl，装好后请 sudo apt insta
 # ---------- 下载器 ----------
 if have curl; then
     fetch() { curl -fsSL --connect-timeout 15 --retry 2 -o "$2" "$1"; }
-    fetch_text() { curl -fsSL --connect-timeout 15 --retry 2 "$1"; }
 elif have wget; then
     fetch() { wget -q --timeout=15 --tries=2 -O "$2" "$1"; }
-    fetch_text() { wget -q --timeout=15 --tries=2 -O - "$1"; }
 else
     die "系统既没有 curl 也没有 wget，请先 sudo apt install -y curl"
 fi
@@ -105,7 +100,7 @@ for site in "$SITE1" "$SITE2" "$SITE3"; do
     fi
     say "该源不可用，换下一个 ..."
 done
-[ "$ok" = "1" ] || die "所有下载源都失败。请检查网络，或改用手机热点后重试；也可到官网下载页面手动获取安装包。"
+[ "$ok" = "1" ] || die "所有下载源都失败。请检查网络，或改用手机热点后重试。"
 
 # ---------- 完整性校验 ----------
 if have sha256sum; then
@@ -120,10 +115,10 @@ fi
 
 # ---------- 解包并安装 ----------
 tar -xzf "$TMPD/$PKG" -C "$TMPD" || die "解包失败，安装包可能损坏"
-[ -f "$TMPD/$NAME/install.sh" ] || die "安装包内容不完整，缺少 install.sh"
+[ -f "$TMPD/install.sh" ] || die "安装包内容不完整，缺少 install.sh"
 
 say "开始安装 ..."
-sh "$TMPD/$NAME/install.sh"
+sh "$TMPD/install.sh"
 
 say "全部完成。"
 say "前台启动（可在 Kali 本机按 y 放行危险命令）：sudo vimoxpc_Kali_extension"

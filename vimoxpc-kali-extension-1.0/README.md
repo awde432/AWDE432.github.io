@@ -1,14 +1,19 @@
 > [!CAUTION]
-> # 1.2.0 版本未上架，本扩展包仅供开发者测试
+> # ViMoxPC 1.2.0 未上架，本扩展包仅供开发者测试
 > **普通用户下载了也没用。** 请等到 ViMoxPC 1.2.0 正式上架后再安装本扩展包。
 > 当前对外正式版本仍是 1.0.1，本目录为内部开发测试产物，不提供使用支持，也不保证与 1.0.1 客户端兼容。
 > 正式版发布前，请勿下载、请勿安装、请勿分发。
 
-# ViMoxPC Kali 扩展包 v1.0（开发者测试版，禁止对外使用）
+# ViMoxPC Kali 扩展包 v1.0.2（开发者测试版，禁止对外使用）
 
 ViMoxPC 在 Kali 上的配套守护进程。装好后，ViMoxPC 客户端在 IT 命令行里输入 `k <Kali的IP>` 即可连上来执行命令。
 
 支持：所有 64 位 Kali / Debian 系（x86_64 / aarch64）。不需要额外安装任何 Python 第三方库。
+
+## 1.0.2 修了什么
+
+- 服务端推送改为 `os.read` 分块读取（4 处），大输出不再一次性塞进内存，也不再因单次读取上限截断。
+- 接管新连接前先关闭旧会话（3 处），避免残留会话占住通道导致后续连接无响应。
 
 ## 一条命令安装
 
@@ -52,14 +57,15 @@ bash <(curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.s
 
 ## 手动安装（不想用在线脚本时）
 
-1. 下载 `vimoxpc-kali-extension-1.0.tar.gz`
-2. 校验：`sha256sum vimoxpc-kali-extension-1.0.tar.gz`，应为
-   `916a014911ad79b2f4aae4deeb41c72a1e5b32caa3f51a6fcd5904a94b6560cc`
+1. 下载 `vimoxpc-kali-extension-1.0.2.tar.gz`
+2. 校验：`sha256sum vimoxpc-kali-extension-1.0.2.tar.gz`，应为
+   `ef610cbace540fb2fd380fe16a199d1a8878fce9b951aa9a9b67640d8c270937`
 3. 解包安装：
 
 ```sh
-tar -xzf vimoxpc-kali-extension-1.0.tar.gz
-cd vimoxpc-kali-extension-1.0
+mkdir -p vimoxpc-kali-extension-1.0.2
+tar -xzf vimoxpc-kali-extension-1.0.2.tar.gz -C vimoxpc-kali-extension-1.0.2
+cd vimoxpc-kali-extension-1.0.2
 sudo sh install.sh
 ```
 
@@ -68,17 +74,18 @@ sudo sh install.sh
 | 文件 | 用途 |
 | --- | --- |
 | `install.sh` | 在线一键安装 / 卸载脚本（本文档第一条命令用的就是它） |
-| `vimoxpc-kali-extension-1.0.tar.gz` | 完整安装包（含守护进程、systemd 单元、deb 打包脚本、SHA256SUMS） |
-| `SHA256SUMS` | 安装包校验值 |
+| `vimoxpc-kali-extension-1.0.2.tar.gz` | 完整安装包（含守护进程、systemd 单元、deb 目录树、包内 SHA256SUMS） |
+| `SHA256SUMS` | 包内文件校验清单 |
+| `vimoxpc-kali-extension/` | 安装包内的实际文件树（仅解包后出现） |
 
 ## 打包成 deb（可选）
 
-包内已带 deb 目录树与 `pack-deb.sh`，在 Kali 上执行：
+包内根目录的 `vimoxpc-kali-extension/` 就是标准 deb 目录树，在 Kali 上执行：
 
 ```sh
-tar -xzf vimoxpc-kali-extension-1.0.tar.gz
-cd vimoxpc-kali-extension-1.0
-sudo sh pack-deb.sh
+mkdir -p build
+tar -xzf vimoxpc-kali-extension-1.0.2.tar.gz -C build
+cd build
+sudo dpkg-deb --build vimoxpc-kali-extension vimoxpc-kali-extension_1.0.2_amd64.deb
+sudo dpkg -i vimoxpc-kali-extension_1.0.2_amd64.deb
 ```
-
-生成的 deb 可用 `sudo dpkg -i` 安装。
