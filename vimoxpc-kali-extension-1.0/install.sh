@@ -16,7 +16,7 @@ set -e
 
 NAME="vimoxpc-kali-extension-1.0"
 PKG="$NAME.tar.gz"
-PKG_SHA256="916a014911ad79b2f4aae4deeb41c72a1e5b32caa3f51a6fcd5904a94b6560cc"
+PKG_SHA256="d05691e2667e25cbd5cdb6a26ed9ed667d552874bf46f67387b4c3e526eaeae0"
 
 # 下载源：依次尝试，前面失败自动换下一个
 SITE1="https://awde432.github.io/$NAME"
