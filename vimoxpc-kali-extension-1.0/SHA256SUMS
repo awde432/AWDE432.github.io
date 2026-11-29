@@ -1,1 +1,4 @@
-916a014911ad79b2f4aae4deeb41c72a1e5b32caa3f51a6fcd5904a94b6560cc  vimoxpc-kali-extension-1.0.tar.gz
+fd33b9ba10a7a258586cc1570c74ca025c83abacc427bde574419bf2f30ff452  vimoxpc-kali-extension/usr/bin/vimoxpc_Kali_extension
+a16e6aae4cd4c539dc8365a8987ba9944dafab99ace0dd1ffc9b040d4a6b16d3  vimoxpc-kali-extension/lib/systemd/system/vimoxpc-kali-extension.service
+d90e6a9d454bec4e051b37f866f5c882111e7632f1f8567ce091e86eb088bb82  vimoxpc-kali-extension/usr/share/doc/vimoxpc-kali-extension/README.md
+fa6b312e0923f10128fa2d45560ee5d53275b83cc6109818e265ddef8ba12288  vimoxpc-kali-extension/DEBIAN/control
