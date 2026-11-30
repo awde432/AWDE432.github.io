@@ -7,8 +7,8 @@ set -e
 
 VER=1.0.7
 SITE_DIR="vimoxpc-kali-extension-1.0"
-PKG="vimoxpc-kali-extension-1.0.7.tar.gz"
-PKG_SHA256="535ebc1c8a8b39d969a4427e3a3a75efc83c0c0acc3ea08993efd209e040a38b"
+PKG="vimoxpc-kali-extension-1.0.tar.gz"
+PKG_SHA256="ca61854366eceb302057c6e00bf506c95f4bbd3475c291704c6b6848974f9e91"
 
 SITE1="https://awde432.github.io/$SITE_DIR"
 SITE2="https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/$SITE_DIR"
@@ -528,7 +528,7 @@ for site in "$SITE1" "$SITE2" "$SITE3"; do
 done
 [ "$ok" = "1" ] || die "所有下载源都失败，请检查网络或换手机热点重试。"
 
-if have sha256sum; then
+if [ -n "$PKG_SHA256" ] && have sha256sum; then
     actual=$(sha256sum "$TMPD/$PKG" | awk '{print $1}')
     [ "$actual" = "$PKG_SHA256" ] || die "安装包 SHA256 校验失败（下载不完整或被篡改），请重新执行安装命令。"
     say "完整性校验：通过"

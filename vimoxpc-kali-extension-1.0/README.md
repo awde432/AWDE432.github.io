@@ -1,10 +1,14 @@
-# vimoxpc_Kali_extension
+> 版本：1.0.7（条款换成完整版《ViMoxPC Kali 扩展包软件许可与使用协议》全文；修正卸载时服务名写错导致停不掉的问题）
+> 想删掉它？直接跳到第 12 章「卸载与彻底删除」。
+> 程序首行已带 `#!/usr/bin/env python3`，前台启动：`sudo vimoxpc_kali_extension`
+
+# vimoxpc_kali_extension
 
 ViMoxPC 的 Kali 通道——装在渗透主机（Kali / Debian）上的守护进程。
 Windows 侧的 ViMoxPC 用 IT 命令行 `k <IP>` 连过来，远程跑命令、看输出，
 危险动作仍然要有人在 Kali 本机按 y 才放行。
 
-- 版本：1.0.4（命令白名单交回本机用户；1.0.3 卸载清理与环境门槛、1.0.2 连接稳定性修复均保留）
+- 版本：1.0.7（完整版许可协议进包；卸载流程修正；1.0.6 法律适用范围与境外使用责任、1.0.5 白名单交回本机用户与卸载清理、1.0.2 连接稳定性修复均保留）
 - 协议：行分隔 JSON，TLS 1.3（老系统自动退 TLS 1.2）
 - 依赖：python3 ≥ 3.6、openssl 命令（自签证书用），**不需要任何第三方 Python 模块**
 - 架构：x86_64 / amd64 与 aarch64 / arm64，仅 64 位；32 位系统一律不支持
@@ -73,7 +77,7 @@ tty && echo "有终端"
 | `SyntaxError` 或 `AttributeError: TLSVersion` | python3 太老（3.5 及以下） | 升级 python3 到 3.6+ 再装 |
 | 启动就退出，日志写 `Address already in use` | 7443 被占用或已有一个实例在跑 | `ps -ef \| grep vimoxpc` 查进程，或 `--port 7444` 换端口 |
 | 客户端一直超时 | 防火墙 / 云安全组没放通 7443 | 放通 TCP 7443，`--bind` 指定网卡地址 |
-| 后台服务里什么命令都执行不了 | systemd 无 tty，高危命令 fail-closed | 改前台 `sudo vimoxpc_Kali_extension` 运行 |
+| 后台服务里什么命令都执行不了 | systemd 无 tty，高危命令 fail-closed | 改前台 `sudo vimoxpc_kali_extension` 运行 |
 | 内存不足被内核杀掉 | 主机可用内存低于 64 MB | 关掉其他服务，或换机器 |
 | 证书生成失败 | 没有 openssl，也没有 cryptography | `sudo apt install -y openssl` 后重启服务 |
 
@@ -95,21 +99,20 @@ curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sud
 ### 方式二：本地包直装（离线 / 已经拷进虚拟机）
 
 ```sh
-tar xzf vimoxpc-kali-extension-1.0.4.tar.gz
-cd vimoxpc-kali-extension-1.0.4
+tar xzf vimoxpc-kali-extension-1.0.6.tar.gz
+cd vimoxpc-kali-extension-1.0.6
 sudo sh install.sh
 ```
 
-装完会自动生成卸载入口，之后 `sudo vimoxpc-kali-uninstall` 即可连配置与证书一起清掉；
-也可以原地执行 `sudo sh install.sh --uninstall`。
+卸载：在包目录执行 `sudo sh install.sh --uninstall`，程序、systemd 单元、文档、配置与证书一起清掉（详见第 12 章）。
 
 ### 方式三：deb 包
 
 仓库不直接分发 deb，需要的话自己打：解压后在包的上级目录执行
 
 ```sh
-dpkg-deb --build --root-owner-group vimoxpc-kali-extension vimoxpc-kali-extension_1.0.4_amd64.deb
-sudo dpkg -i vimoxpc-kali-extension_1.0.4_amd64.deb
+dpkg-deb --build --root-owner-group vimoxpc-kali-extension vimoxpc-kali-extension_1.0.6_amd64.deb
+sudo dpkg -i vimoxpc-kali-extension_1.0.6_amd64.deb
 ```
 
 `DEBIAN/` 目录、systemd 单元、文档都已经按 deb 结构摆好，`--root-owner-group` 保证归属 root。
@@ -121,7 +124,7 @@ sudo dpkg -i vimoxpc-kali-extension_1.0.4_amd64.deb
 ### 前台（推荐）
 
 ```sh
-sudo vimoxpc_Kali_extension
+sudo vimoxpc_kali_extension
 ```
 
 首次启动会自动生成自签证书（`server.crt` / `server.key`），并打印一段
@@ -142,10 +145,10 @@ v1.0.1 起，前台窗口会一路告诉你"现在卡在谁身上"：
 常用参数：
 
 ```sh
-sudo vimoxpc_Kali_extension --port 7444          # 换端口（默认 7443）
-sudo vimoxpc_Kali_extension --bind 127.0.0.1     # 只许本机连
-sudo vimoxpc_Kali_extension --confirm-mode never # 高危一律拒，只跑只读
-sudo vimoxpc_Kali_extension --print-config       # 看当前生效配置与证书路径
+sudo vimoxpc_kali_extension --port 7444          # 换端口（默认 7443）
+sudo vimoxpc_kali_extension --bind 127.0.0.1     # 只许本机连
+sudo vimoxpc_kali_extension --confirm-mode never # 高危一律拒，只跑只读
+sudo vimoxpc_kali_extension --print-config       # 看当前生效配置与证书路径
 ```
 
 参数会被写回配置文件；只想临时生效加 `--no-config-save`。
@@ -183,7 +186,7 @@ IT 命令行里：
 ## 4. 配置
 
 路径：`/etc/vimoxpc_kali_extension/config.json`（普通用户无权限时退到
-`~/.config/vimoxpc_Kali_extension/config.json`）。证书同目录。
+`~/.config/vimoxpc_kali_extension/config.json`）。证书同目录。
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
@@ -238,14 +241,14 @@ root 启动守护进程时，会明确告诉你"提不上去"。
 | `端口 7443 已被占用` | 已在跑一个实例，或换端口：`--port 7444`，客户端 `k IP:7444` |
 | `本机没有 openssl` | `sudo apt install -y openssl` 后重启 |
 | 客户端报 TLS 握手失败 | 检查端口/防火墙；太老的系统只有 TLS 1.2，看守护进程日志里的降级提示 |
-| 命令全被拒、日志有"没有终端" | 后台跑的，改成前台 `sudo vimoxpc_Kali_extension` |
+| 命令全被拒、日志有"没有终端" | 后台跑的，改成前台 `sudo vimoxpc_kali_extension` |
 | root 档提不上去 | 用 root 启动守护进程，或给 sudo 免密 |
 | 指纹对不上 | 证书重新生成过，客户端里清掉旧指纹重连 |
 | 按了 y 或 n 但完全没反应 | 命令根本还没从客户端发过来。看窗口有没有"待机中"或"没有待确认的请求"；先在客户端 `k <IP>` 连上，再敲命令 |
 | 一直等不到 y/n 提示 | 同上；另外确认客户端连的是本机 IP 与本端口（`k IP:端口`） |
 | 敲了命令客户端没动静 | 顺序搞反了：没连上时敲的内容不会发到本机，先 `k <IP>` 看到连上再敲命令 |
 | 报 `200-sudo: 未找到命令` 之类 | 复制命令时把提示符一起复制了，见第 9 节 |
-| 报 `xxxxx: 未找到命令`，命令看着没错 | 程序名是 `vimoxpc_Kali_extension`（v-i-m-o-x-p-c），常见误写 `vimoxp_Kali_extension` |
+| 报 `xxxxx: 未找到命令`，命令看着没错 | 程序名是 `vimoxpc_kali_extension`（v-i-m-o-x-p-c），常见误写 `vimoxp_Kali_extension` |
 | 按 Ctrl-C 之后程序没了 | Ctrl-C 是退出程序，不是拒绝当前命令；重新前台启动即可 |
 | 按 Ctrl-Z 后程序像死了 | 被挂起到后台了，输入 `fg` 回车恢复 |
 
@@ -285,13 +288,13 @@ root 启动守护进程时，会明确告诉你"提不上去"。
 **怎么用**（都需要 root）：
 
 ```bash
-sudo vimoxpc_Kali_extension --allowlist-add ls
-sudo vimoxpc_Kali_extension --allowlist-add nmap
-sudo vimoxpc_Kali_extension --allowlist-add 're:^curl\s+-sS\s+https://'   # re: 前缀=整条命令正则
-sudo vimoxpc_Kali_extension --allowlist-mode deny      # 生效
-sudo vimoxpc_Kali_extension --allowlist-list           # 看当前名单与策略
-sudo vimoxpc_Kali_extension --allowlist-del nmap       # 移出
-sudo vimoxpc_Kali_extension --allowlist-clear          # 清空（清空即等于不启用）
+sudo vimoxpc_kali_extension --allowlist-add ls
+sudo vimoxpc_kali_extension --allowlist-add nmap
+sudo vimoxpc_kali_extension --allowlist-add 're:^curl\s+-sS\s+https://'   # re: 前缀=整条命令正则
+sudo vimoxpc_kali_extension --allowlist-mode deny      # 生效
+sudo vimoxpc_kali_extension --allowlist-list           # 看当前名单与策略
+sudo vimoxpc_kali_extension --allowlist-del nmap       # 移出
+sudo vimoxpc_kali_extension --allowlist-clear          # 清空（清空即等于不启用）
 ```
 
 改完重启守护进程生效：`systemctl restart vimoxpc-kali-extension`，或前台重开。
@@ -325,7 +328,7 @@ sudo vimoxpc_Kali_extension --allowlist-clear          # 清空（清空即等�
 | `(user1@user1)-[~]-` | 对方终端的提示符 | 不要 |
 | `200-` | 对方 shell 的历史命令序号 | 不要 |
 | `~` | 提示符里代表"家目录"的占位符，不是命令的一部分 | 不要 |
-| `sudo vimoxpc_Kali_extension --print-config` | 真正的命令 | 要 |
+| `sudo vimoxpc_kali_extension --print-config` | 真正的命令 | 要 |
 
 实际还会混进来的东西：`$`（普通用户提示符）、`#`（root 提示符）、
 `kali@kali:~/桌面$`、全角括号 `（）`、中文引号 `“”`、行尾的 `^[[` 控制字符、
@@ -333,21 +336,21 @@ sudo vimoxpc_Kali_extension --allowlist-clear          # 清空（清空即等�
 
 **正确做法**：
 
-1. 只从 `sudo`（或 `vimoxpc_Kali_extension`）开始选，到最后一个参数结束，前后多一个字符都别带；
+1. 只从 `sudo`（或 `vimoxpc_kali_extension`）开始选，到最后一个参数结束，前后多一个字符都别带；
 2. 粘进终端后**先别回车**，肉眼过一遍首尾：前面没有数字、后面没有 `~`；
 3. 拿不准就直接手敲，命令很短：
 
    ```sh
-   sudo vimoxpc_Kali_extension
+   sudo vimoxpc_kali_extension
    ```
 
 4. 顺手对一下版本，输出对得上就说明命令本身没问题：
 
    ```sh
-   sudo vimoxpc_Kali_extension --version      # 应显示 vimoxpc_Kali_extension 1.0.1
+   sudo vimoxpc_kali_extension --version      # 应显示 vimoxpc_kali_extension 1.0.1
    ```
 
-**顺带一个高频误抄**：程序名是 `vimoxpc_Kali_extension` —— v、i、m、o、x、p、c，
+**顺带一个高频误抄**：程序名是 `vimoxpc_kali_extension` —— v、i、m、o、x、p、c，
 少写一个 `c`、或把 `Kali_extension` 大小写写错，都会是"未找到命令"，
 跟复制带提示符的报错长得一模一样，别混在一起排查。
 
@@ -392,11 +395,61 @@ sudo vimoxpc_Kali_extension --allowlist-clear          # 清空（清空即等�
 | 前台按 Ctrl-C | 退出整个程序（不是拒绝当前这一条） | 想拒绝当前命令就按 `n` |
 | 前台按 Ctrl-Z | 程序被挂起，窗口像死了 | 输入 `fg` 回车恢复 |
 | SSH 进 Kali 起程序，然后断开 SSH | 程序随 SIGHUP 一起没了 | 用 `tmux` / `screen`，或干脆走 `systemctl` 后台档 |
-| 手打 `vimoxp_Kali_extension` | 未找到命令（少个 c） | `vimoxpc_Kali_extension` |
+| 手打 `vimoxp_Kali_extension` | 未找到命令（少个 c） | `vimoxpc_kali_extension` |
 | 看到 y/n 就猛按 y 想"先放行着" | 一次 y 只放行当前这一条，不会连续放行 | 每条单独确认，这是设计如此 |
 | 拿 root 跑到一半去泡茶 | root 档 600 秒后自动掉回普通档 | 回来重新 `k 2` |
 
 ---
+
+## 12. 卸载与彻底删除（装错了、不想用了、要换机器，全看这一章）
+
+先看一眼它是不是还在跑：`systemctl status vimoxpc-kali-extension`。
+
+### 12.1 用安装脚本卸载（推荐，一条命令清干净）
+
+进入解压出来的包目录（和安装时同一个目录）：
+
+```sh
+sudo sh install.sh --uninstall
+```
+
+它会依次做：停服务 → 禁用开机自启 → 删 `/usr/bin/vimoxpc_kali_extension` 与旧名软链 `/usr/bin/vimoxpc_Kali_extension` → 删 `/lib/systemd/system/vimoxpc-kali-extension.service` 并 `daemon-reload` → 删 `/usr/share/doc/vimoxpc-kali-extension/` → 删配置与证书 `/etc/vimoxpc_kali_extension` → 删各用户目录下的 `~/.config/vimoxpc_kali_extension`。
+
+### 12.2 手动删（包里文件已删、只想清干净时照这条走）
+
+```sh
+sudo systemctl stop vimoxpc-kali-extension
+sudo systemctl disable vimoxpc-kali-extension
+sudo rm -f /lib/systemd/system/vimoxpc-kali-extension.service
+sudo rm -f /usr/bin/vimoxpc_kali_extension /usr/bin/vimoxpc_Kali_extension
+sudo rm -rf /usr/share/doc/vimoxpc-kali-extension
+sudo rm -rf /etc/vimoxpc_kali_extension
+sudo rm -rf /root/.config/vimoxpc_kali_extension
+sudo rm -rf /home/*/.config/vimoxpc_kali_extension
+sudo systemctl daemon-reload
+```
+
+### 12.3 只删证书（连接指纹对不上、或被控端换了机器）
+
+```sh
+sudo systemctl stop vimoxpc-kali-extension
+sudo rm -rf /etc/vimoxpc_kali_extension
+sudo vimoxpc_kali_extension
+```
+
+重启后会重新生成自签证书，ViMoxPC 端首次连接会再弹一次指纹确认，确认一次即可。
+
+### 12.4 卸完自查
+
+```sh
+command -v vimoxpc_kali_extension || echo "程序已删除"
+ls /etc/vimoxpc_kali_extension 2>/dev/null || echo "配置与证书已删除"
+systemctl status vimoxpc-kali-extension 2>&1 | head -3
+```
+
+最后一条出现 `could not be found` 或 `not-found`，说明服务单元已经清掉了。
+
+本扩展包没有防卸载机制，也不留后台进程；卸载后若发现还有残留，就是上面列出的那几处路径，手动删掉即可。
 
 ## 兼容性说明（v1.0.1，适配所有 64 位 Kali/Debian 系）
 
@@ -420,15 +473,15 @@ sudo vimoxpc_Kali_extension --allowlist-clear          # 清空（清空即等�
 |---|---|
 | 拖拽 | 直接在 VMware 窗口把 tar.gz 拖进 Kali 桌面（需 open-vm-tools-desktop，桌面版一般自带） |
 | 共享文件夹 | VM 设置 → 选项 → 共享文件夹 → 添加 Windows 目录；Kali 里执行 `sudo mount -t fuse.vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other`，文件在 `/mnt/hgfs/共享名/` |
-| scp | Windows 终端：`scp vimoxpc-kali-extension-1.0.4.tar.gz kali@虚拟机IP:/tmp/` |
-| 临时 HTTP | Windows 在该目录执行 `python -m http.server 8000`；Kali 执行 `wget http://Windows的IP:8000/vimoxpc-kali-extension-1.0.4.tar.gz -O /tmp/vimoxpc-kali-extension-1.0.4.tar.gz` |
+| scp | Windows 终端：`scp vimoxpc-kali-extension-1.0.6.tar.gz kali@虚拟机IP:/tmp/` |
+| 临时 HTTP | Windows 在该目录执行 `python -m http.server 8000`；Kali 执行 `wget http://Windows的IP:8000/vimoxpc-kali-extension-1.0.6.tar.gz -O /tmp/vimoxpc-kali-extension-1.0.6.tar.gz` |
 
 ### 第 2 步：三条命令装完
 
 ```bash
 cd /tmp
-tar -xzf vimoxpc-kali-extension-1.0.4.tar.gz
-cd vimoxpc-kali-extension-1.0.4 && sudo sh install.sh
+tar -xzf vimoxpc-kali-extension-1.0.6.tar.gz
+cd vimoxpc-kali-extension-1.0.6 && sudo sh install.sh
 ```
 
 `install.sh` 会自动：核对包内文件 SHA256（坏了直接停，不装半成品）→ 装主程序到 /usr/bin → 装 systemd 单元 → 装文档；缺 python3 / openssl 会提示你补。
@@ -436,7 +489,7 @@ cd vimoxpc-kali-extension-1.0.4 && sudo sh install.sh
 ### 第 3 步：起服务并连上
 
 ```bash
-sudo vimoxpc_Kali_extension --bind 0.0.0.0 --port 7443
+sudo vimoxpc_kali_extension --bind 0.0.0.0 --port 7443
 ```
 
 ViMoxPC 侧 `k 虚拟机IP` 连接，首次确认证书指纹。要后台常驻就 `sudo systemctl enable --now vimoxpc-kali-extension`，但**后台没有终端，所有高危命令会被自动拒绝**，调试期建议前台跑。
@@ -444,10 +497,10 @@ ViMoxPC 侧 `k 虚拟机IP` 连接，首次确认证书指纹。要后台常驻�
 ### 只想核对完整性？
 
 ```bash
-cd vimoxpc-kali-extension-1.0.4 && sha256sum -c SHA256SUMS
+cd vimoxpc-kali-extension-1.0.6 && sha256sum -c SHA256SUMS
 ```
 
-整包校验（下载后立刻核对，不用解压）：`sha256sum vimoxpc-kali-extension-1.0.4.tar.gz` 与发布页给出的值比对即可。
+整包校验（下载后立刻核对，不用解压）：`sha256sum vimoxpc-kali-extension-1.0.6.tar.gz` 与发布页给出的值比对即可。
 
 ---
 
@@ -461,7 +514,7 @@ cd vimoxpc-kali-extension-1.0.4 && sha256sum -c SHA256SUMS
 
 ---
 
-## v1.0.4 改了什么（白名单交回本机用户）
+## v1.0.5 改了什么（白名单交回本机用户）
 
 - 新增命令白名单：`allowlist.json` + `--allowlist-add/del/list/clear` + `--allowlist-mode off|deny|confirm`
 - 白名单只认本机 root 维护的文件，协议层不提供任何远程修改入口；文件属主/权限异常一律视为不可信
@@ -469,9 +522,9 @@ cd vimoxpc-kali-extension-1.0.4 && sha256sum -c SHA256SUMS
 - 启动横幅多一行：当前白名单条数、文件路径与策略，一眼看清是否真的启用了
 - `SHA256SUMS` 改为 `sha256sum -c` 能真正校验的标准格式（旧格式是 BSD 括号式，`sha256sum -c` 一直静默跳过）
 
-## v1.0.3 改了什么（卸载更干净 + 环境门槛写清）
+## v1.0.5 改了什么（卸载更干净 + 环境门槛写清）
 
-- 卸载命令 `sudo sh install.sh --uninstall`（或装好后自带的 `/usr/bin/vimoxpc-kali-uninstall`）
+- 卸载命令 `sudo sh install.sh --uninstall`，会停服务、禁用开机自启，再删程序、unit、文档、配置与证书
   现在会**一并删除配置与证书**：
   - `/etc/vimoxpc_kali_extension/`（config.json 与自签证书、私钥）
   - `/root/.config/vimoxpc_kali_extension/` 以及各普通用户家目录下的
