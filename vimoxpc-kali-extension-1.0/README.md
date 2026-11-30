@@ -4,7 +4,7 @@ ViMoxPC 的 Kali 通道——装在渗透主机（Kali / Debian）上的守护�
 Windows 侧的 ViMoxPC 用 IT 命令行 `k <IP>` 连过来，远程跑命令、看输出，
 危险动作仍然要有人在 Kali 本机按 y 才放行。
 
-- 版本：1.0.3（卸载清理 + 补齐主机环境要求；1.0.2 连接稳定性修复保留）
+- 版本：1.0.4（命令白名单交回本机用户；1.0.3 卸载清理与环境门槛、1.0.2 连接稳定性修复均保留）
 - 协议：行分隔 JSON，TLS 1.3（老系统自动退 TLS 1.2）
 - 依赖：python3 ≥ 3.6、openssl 命令（自签证书用），**不需要任何第三方 Python 模块**
 - 架构：x86_64 / amd64 与 aarch64 / arm64，仅 64 位；32 位系统一律不支持
@@ -95,8 +95,8 @@ curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sud
 ### 方式二：本地包直装（离线 / 已经拷进虚拟机）
 
 ```sh
-tar xzf vimoxpc-kali-extension-1.0.3.tar.gz
-cd vimoxpc-kali-extension-1.0.3
+tar xzf vimoxpc-kali-extension-1.0.4.tar.gz
+cd vimoxpc-kali-extension-1.0.4
 sudo sh install.sh
 ```
 
@@ -108,8 +108,8 @@ sudo sh install.sh
 仓库不直接分发 deb，需要的话自己打：解压后在包的上级目录执行
 
 ```sh
-dpkg-deb --build --root-owner-group vimoxpc-kali-extension vimoxpc-kali-extension_1.0.3_amd64.deb
-sudo dpkg -i vimoxpc-kali-extension_1.0.3_amd64.deb
+dpkg-deb --build --root-owner-group vimoxpc-kali-extension vimoxpc-kali-extension_1.0.4_amd64.deb
+sudo dpkg -i vimoxpc-kali-extension_1.0.4_amd64.deb
 ```
 
 `DEBIAN/` 目录、systemd 单元、文档都已经按 deb 结构摆好，`--root-owner-group` 保证归属 root。
@@ -263,6 +263,47 @@ root 启动守护进程时，会明确告诉你"提不上去"。
 
 ---
 
+## 8.1 命令白名单：决定权在 Kali 本机用户
+
+前面第 5 节是「厂商预置的规则」，这一节是「你自己的规则」。两者同时生效，取更严的那个。
+
+**为什么单独做一份**：远程能连上，不等于远程能决定这台机器能干什么。白名单的所有权在本机：
+
+- 名单文件：`/etc/vimoxpc_kali_extension/allowlist.json`，由你以 root 维护
+- 协议里**没有任何指令**可以改这份名单。远端（ViMoxPC 客户端等上游控制端）发消息只能被名单约束，改不了名单本身
+- 名单文件属主不是 root、或 group/other 可写时，程序判定它**不可信**，按拒绝处理（防别人偷偷改）
+- `bash`、`sh`、`python`、`sudo`、`find`、`awk`、`sed`、`nc`、`ssh` 这类解释器/包装器，**写进名单也不直通**——否则一条 `bash -c "..."` 就绕开了全部限制
+
+**三个开关级别**（`allowlist_mode`）：
+
+| 策略 | 名单外的命令 | 适用 |
+| --- | --- | --- |
+| `off` | 不参与判定（只有第 5 节的高危拦截） | 默认，装了不影响原有习惯 |
+| `deny` | 直接拒绝，连 y/n 都不问 | 想要一台"只准跑这几样"的靶机 |
+| `confirm` | 仍可跑，但必须你在本机按 y | 想留活口又不放心全放开 |
+
+**怎么用**（都需要 root）：
+
+```bash
+sudo vimoxpc_Kali_extension --allowlist-add ls
+sudo vimoxpc_Kali_extension --allowlist-add nmap
+sudo vimoxpc_Kali_extension --allowlist-add 're:^curl\s+-sS\s+https://'   # re: 前缀=整条命令正则
+sudo vimoxpc_Kali_extension --allowlist-mode deny      # 生效
+sudo vimoxpc_Kali_extension --allowlist-list           # 看当前名单与策略
+sudo vimoxpc_Kali_extension --allowlist-del nmap       # 移出
+sudo vimoxpc_Kali_extension --allowlist-clear          # 清空（清空即等于不启用）
+```
+
+改完重启守护进程生效：`systemctl restart vimoxpc-kali-extension`，或前台重开。
+
+**判定粒度说明**：一条命令里有 `;` `&&` `||` `|` 拼接时，每一段的首个程序都要命中名单才算通过。例如名单里只有 `ls`，`ls -l | grep x` 会被拒，因为 `grep` 不在名单里。
+
+**授权粒度也在你手里**：`confirm_mode`（`risk`/`always`/`never`）、`confirm_seconds`、`perm_ttl`、`allow_remote_root` 同样只在本机配置，远端改不了。
+
+---
+
+---
+
 ## 9. 经典故障：从网页/聊天里复制命令，把「提示符」一起复制进去了
 
 **现象**（真实案例，一字未改）：
@@ -379,15 +420,15 @@ root 启动守护进程时，会明确告诉你"提不上去"。
 |---|---|
 | 拖拽 | 直接在 VMware 窗口把 tar.gz 拖进 Kali 桌面（需 open-vm-tools-desktop，桌面版一般自带） |
 | 共享文件夹 | VM 设置 → 选项 → 共享文件夹 → 添加 Windows 目录；Kali 里执行 `sudo mount -t fuse.vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other`，文件在 `/mnt/hgfs/共享名/` |
-| scp | Windows 终端：`scp vimoxpc-kali-extension-1.0.3.tar.gz kali@虚拟机IP:/tmp/` |
-| 临时 HTTP | Windows 在该目录执行 `python -m http.server 8000`；Kali 执行 `wget http://Windows的IP:8000/vimoxpc-kali-extension-1.0.3.tar.gz -O /tmp/vimoxpc-kali-extension-1.0.3.tar.gz` |
+| scp | Windows 终端：`scp vimoxpc-kali-extension-1.0.4.tar.gz kali@虚拟机IP:/tmp/` |
+| 临时 HTTP | Windows 在该目录执行 `python -m http.server 8000`；Kali 执行 `wget http://Windows的IP:8000/vimoxpc-kali-extension-1.0.4.tar.gz -O /tmp/vimoxpc-kali-extension-1.0.4.tar.gz` |
 
 ### 第 2 步：三条命令装完
 
 ```bash
 cd /tmp
-tar -xzf vimoxpc-kali-extension-1.0.3.tar.gz
-cd vimoxpc-kali-extension-1.0.3 && sudo sh install.sh
+tar -xzf vimoxpc-kali-extension-1.0.4.tar.gz
+cd vimoxpc-kali-extension-1.0.4 && sudo sh install.sh
 ```
 
 `install.sh` 会自动：核对包内文件 SHA256（坏了直接停，不装半成品）→ 装主程序到 /usr/bin → 装 systemd 单元 → 装文档；缺 python3 / openssl 会提示你补。
@@ -403,10 +444,10 @@ ViMoxPC 侧 `k 虚拟机IP` 连接，首次确认证书指纹。要后台常驻�
 ### 只想核对完整性？
 
 ```bash
-cd vimoxpc-kali-extension-1.0.3 && sha256sum -c SHA256SUMS
+cd vimoxpc-kali-extension-1.0.4 && sha256sum -c SHA256SUMS
 ```
 
-整包校验（下载后立刻核对，不用解压）：`sha256sum vimoxpc-kali-extension-1.0.3.tar.gz` 与发布页给出的值比对即可。
+整包校验（下载后立刻核对，不用解压）：`sha256sum vimoxpc-kali-extension-1.0.4.tar.gz` 与发布页给出的值比对即可。
 
 ---
 
@@ -419,6 +460,14 @@ cd vimoxpc-kali-extension-1.0.3 && sha256sum -c SHA256SUMS
 | 命令执行了但看不到输出/报错 | 输出用阻塞 `read(n)`，不足 48KB 就一直压在管道里 | 改成 `os.read` 逐块推送，输出与报错实时到客户端 |
 
 ---
+
+## v1.0.4 改了什么（白名单交回本机用户）
+
+- 新增命令白名单：`allowlist.json` + `--allowlist-add/del/list/clear` + `--allowlist-mode off|deny|confirm`
+- 白名单只认本机 root 维护的文件，协议层不提供任何远程修改入口；文件属主/权限异常一律视为不可信
+- 解释器与包装器（`bash`/`sh`/`python`/`sudo`/`find`/`awk`/`sed`/`nc`/`ssh` 等）写进名单也不直通
+- 启动横幅多一行：当前白名单条数、文件路径与策略，一眼看清是否真的启用了
+- `SHA256SUMS` 改为 `sha256sum -c` 能真正校验的标准格式（旧格式是 BSD 括号式，`sha256sum -c` 一直静默跳过）
 
 ## v1.0.3 改了什么（卸载更干净 + 环境门槛写清）
 

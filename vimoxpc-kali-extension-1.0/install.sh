@@ -3,8 +3,8 @@
 set -e
 
 SITE_DIR="vimoxpc-kali-extension-1.0"
-PKG="vimoxpc-kali-extension-1.0.3.tar.gz"
-PKG_SHA256="d7591b85d4ad41bd55be0a4bece9654c3eea4a39249c4031e8a4b5aec52bcfd5"
+PKG="vimoxpc-kali-extension-1.0.4.tar.gz"
+PKG_SHA256="9a4db70f8d61a65eaabe19e5db4f57f0aa9ec8eae76a25fcbd2327de68aecfe4"
 
 SITE1="https://awde432.github.io/$SITE_DIR"
 SITE2="https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/$SITE_DIR"
@@ -68,7 +68,7 @@ require_root "安装" ""
 warn_red() { printf '\033[1;31m%s\033[0m\n' "$*"; }
 warn_red "############################################################"
 warn_red "#   警告：ViMoxPC 1.2.0 版本尚未发布                       #"
-warn_red "#   本扩展包（vimoxpc-kali-extension-1.0.3）                #"
+warn_red "#   本扩展包（vimoxpc-kali-extension-1.0.4）                #"
 warn_red "#   仅供开发者测试，现有对外正式版本为 1.0.1。             #"
 warn_red "#   普通用户装了也配不上正式版客户端，下载了也没用。       #"
 warn_red "#   正式版发布前请勿下载、请勿安装、请勿分发。             #"
