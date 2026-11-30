@@ -1,4 +1,4 @@
-> 版本：1.0.7（条款换成完整版《ViMoxPC Kali 扩展包软件许可与使用协议》全文；修正卸载时服务名写错导致停不掉的问题）
+> 版本：1.0.8（条款与主程序口径对齐：明文分发不等于开源授权、删除不存在的隐私政策与注销账号说法；后台无终端时危险命令一律拒绝的说明写清；文档旧包名残留修正）
 > 想删掉它？直接跳到第 12 章「卸载与彻底删除」。
 > 程序首行已带 `#!/usr/bin/env python3`，前台启动：`sudo vimoxpc_kali_extension`
 
@@ -8,7 +8,7 @@ ViMoxPC 的 Kali 通道——装在渗透主机（Kali / Debian）上的守护�
 Windows 侧的 ViMoxPC 用 IT 命令行 `k <IP>` 连过来，远程跑命令、看输出，
 危险动作仍然要有人在 Kali 本机按 y 才放行。
 
-- 版本：1.0.7（完整版许可协议进包；卸载流程修正；1.0.6 法律适用范围与境外使用责任、1.0.5 白名单交回本机用户与卸载清理、1.0.2 连接稳定性修复均保留）
+- 版本：1.0.8（条款口径与主程序对齐、文档包名修正；1.0.7 完整版许可协议进包与卸载修正、1.0.6 法律适用范围与境外使用责任、1.0.5 白名单交回本机用户与卸载清理、1.0.2 连接稳定性修复均保留）
 - 协议：行分隔 JSON，TLS 1.3（老系统自动退 TLS 1.2）
 - 依赖：python3 ≥ 3.6、openssl 命令（自签证书用），**不需要任何第三方 Python 模块**
 - 架构：x86_64 / amd64 与 aarch64 / arm64，仅 64 位；32 位系统一律不支持
@@ -99,8 +99,8 @@ curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sud
 ### 方式二：本地包直装（离线 / 已经拷进虚拟机）
 
 ```sh
-tar xzf vimoxpc-kali-extension-1.0.6.tar.gz
-cd vimoxpc-kali-extension-1.0.6
+tar xzf vimoxpc-kali-extension-1.0.8.tar.gz
+cd vimoxpc-kali-extension-1.0
 sudo sh install.sh
 ```
 
@@ -111,8 +111,8 @@ sudo sh install.sh
 仓库不直接分发 deb，需要的话自己打：解压后在包的上级目录执行
 
 ```sh
-dpkg-deb --build --root-owner-group vimoxpc-kali-extension vimoxpc-kali-extension_1.0.6_amd64.deb
-sudo dpkg -i vimoxpc-kali-extension_1.0.6_amd64.deb
+dpkg-deb --build --root-owner-group vimoxpc-kali-extension vimoxpc-kali-extension_1.0.8_amd64.deb
+sudo dpkg -i vimoxpc-kali-extension_1.0.8_amd64.deb
 ```
 
 `DEBIAN/` 目录、systemd 单元、文档都已经按 deb 结构摆好，`--root-owner-group` 保证归属 root。
@@ -347,7 +347,7 @@ sudo vimoxpc_kali_extension --allowlist-clear          # 清空（清空即等�
 4. 顺手对一下版本，输出对得上就说明命令本身没问题：
 
    ```sh
-   sudo vimoxpc_kali_extension --version      # 应显示 vimoxpc_kali_extension 1.0.1
+   sudo vimoxpc_kali_extension --version      # 应显示 vimoxpc_Kali_extension 1.0.8
    ```
 
 **顺带一个高频误抄**：程序名是 `vimoxpc_kali_extension` —— v、i、m、o、x、p、c，
@@ -473,15 +473,15 @@ systemctl status vimoxpc-kali-extension 2>&1 | head -3
 |---|---|
 | 拖拽 | 直接在 VMware 窗口把 tar.gz 拖进 Kali 桌面（需 open-vm-tools-desktop，桌面版一般自带） |
 | 共享文件夹 | VM 设置 → 选项 → 共享文件夹 → 添加 Windows 目录；Kali 里执行 `sudo mount -t fuse.vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other`，文件在 `/mnt/hgfs/共享名/` |
-| scp | Windows 终端：`scp vimoxpc-kali-extension-1.0.6.tar.gz kali@虚拟机IP:/tmp/` |
-| 临时 HTTP | Windows 在该目录执行 `python -m http.server 8000`；Kali 执行 `wget http://Windows的IP:8000/vimoxpc-kali-extension-1.0.6.tar.gz -O /tmp/vimoxpc-kali-extension-1.0.6.tar.gz` |
+| scp | Windows 终端：`scp vimoxpc-kali-extension-1.0.8.tar.gz kali@虚拟机IP:/tmp/` |
+| 临时 HTTP | Windows 在该目录执行 `python -m http.server 8000`；Kali 执行 `wget http://Windows的IP:8000/vimoxpc-kali-extension-1.0.8.tar.gz -O /tmp/vimoxpc-kali-extension-1.0.8.tar.gz` |
 
 ### 第 2 步：三条命令装完
 
 ```bash
 cd /tmp
-tar -xzf vimoxpc-kali-extension-1.0.6.tar.gz
-cd vimoxpc-kali-extension-1.0.6 && sudo sh install.sh
+tar -xzf vimoxpc-kali-extension-1.0.8.tar.gz
+cd vimoxpc-kali-extension-1.0 && sudo sh install.sh
 ```
 
 `install.sh` 会自动：核对包内文件 SHA256（坏了直接停，不装半成品）→ 装主程序到 /usr/bin → 装 systemd 单元 → 装文档；缺 python3 / openssl 会提示你补。
@@ -497,10 +497,10 @@ ViMoxPC 侧 `k 虚拟机IP` 连接，首次确认证书指纹。要后台常驻�
 ### 只想核对完整性？
 
 ```bash
-cd vimoxpc-kali-extension-1.0.6 && sha256sum -c SHA256SUMS
+cd vimoxpc-kali-extension-1.0 && sha256sum -c SHA256SUMS
 ```
 
-整包校验（下载后立刻核对，不用解压）：`sha256sum vimoxpc-kali-extension-1.0.6.tar.gz` 与发布页给出的值比对即可。
+整包校验（下载后立刻核对，不用解压）：`sha256sum vimoxpc-kali-extension-1.0.8.tar.gz` 与发布页给出的值比对即可。
 
 ---
 
@@ -535,3 +535,16 @@ cd vimoxpc-kali-extension-1.0.6 && sha256sum -c SHA256SUMS
 - 源码与脚本内部注释全部清空，只保留 shebang 与代码本身，不再有说明性文字混在实现里。
 - 新增第 0 章「主机环境要求」：硬件下限、发行版下限、Python / OpenSSL 版本线、端口与终端
   前提、不支持的环境清单、一分钟自检命令、老机器典型坑对照表，装之前先对一遍。
+
+---
+
+## v1.0.8 改了什么（条款与主程序对齐，用法一点没变）
+
+- 包内《专项条款》和主程序（vimox_main_nc.py）的条款口径对齐，不再出现两边互相矛盾的说法
+- 明确“本包以明文 Python 分发”不等于开源授权：你可以打开读、可以自己审计，但不等于可以改个名再分发或二次销售
+- 删掉两处根本不存在的引用：本扩展包没有《隐私政策》，也没有账号体系，所以不再提“注销账号”
+- 后台 systemd 模式没有终端，需要本机按 y 的危险命令一律拒绝——这是设计不是 bug；要放行就前台跑 `sudo vimoxpc_kali_extension`
+- root 档（perm=2）有时限，默认 600 秒，到点自动降权，要用得在本机重新按 y
+- 文档里残留的旧包名（1.0.6）全部换成当前包名，照抄命令不会再出现“文件不存在”
+
+---

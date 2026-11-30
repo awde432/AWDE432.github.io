@@ -1,15 +1,14 @@
 #!/bin/sh
-# ViMoxPC Kali 扩展包 在线安装脚本 v1.0.7
+# ViMoxPC Kali 扩展包 在线安装脚本 v1.0.8
 # 用法：curl -fsSL https://awde432.github.io/vimoxpc-kali-extension-1.0/install.sh | sudo sh
 # 卸载：curl -fsSL .../install.sh | sudo sh -s -- --uninstall
 
 set -e
 
-VER=1.0.7
+VER=1.0.8
 SITE_DIR="vimoxpc-kali-extension-1.0"
-PKG="vimoxpc-kali-extension-1.0.tar.gz"
-PKG_SHA256="ca61854366eceb302057c6e00bf506c95f4bbd3475c291704c6b6848974f9e91"
-
+PKG="vimoxpc-kali-extension-1.0.8.tar.gz"
+PKG_SHA256="35c16ccb24c654c39c1d3c6842a4fb78839bfd389b5efdf6772d0a78ac3d5bb2"
 SITE1="https://awde432.github.io/$SITE_DIR"
 SITE2="https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/$SITE_DIR"
 SITE3="https://cdn.jsdelivr.net/gh/awde432/AWDE432.github.io@main/$SITE_DIR"
@@ -486,6 +485,7 @@ GitHub 仓库（github.com/awde432）或者官网（awde432.github.io）公布�
 或者开发者依法终止许可时终止。
 
 （协议正文结束）
+（内容由AI生成，仅供参考）
 VIMOXPC_TERMS_EOF
         echo "" > /dev/tty
         echo "============ 协议结束 ============" > /dev/tty
@@ -527,7 +527,7 @@ for site in "$SITE1" "$SITE2" "$SITE3"; do
 done
 [ "$ok" = "1" ] || die "所有下载源都失败，请检查网络或换手机热点重试。"
 
-if [ -n "$PKG_SHA256" ] && have sha256sum; then
+if have sha256sum; then
     actual=$(sha256sum "$TMPD/$PKG" | awk '{print $1}')
     [ "$actual" = "$PKG_SHA256" ] || die "安装包 SHA256 校验失败（下载不完整或被篡改），请重新执行安装命令。"
     say "完整性校验：通过"
