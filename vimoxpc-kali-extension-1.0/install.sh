@@ -485,7 +485,6 @@ GitHub 仓库（github.com/awde432）或者官网（awde432.github.io）公布�
 或者开发者依法终止许可时终止。
 
 （协议正文结束）
-（内容由AI生成，仅供参考）
 VIMOXPC_TERMS_EOF
         echo "" > /dev/tty
         echo "============ 协议结束 ============" > /dev/tty
