@@ -544,6 +544,15 @@ p{margin:0 0 var(--s3)}
   · SHA256: <code style="color:#fff;background:rgba(255,255,255,.18);font-family:var(--mono);padding:1px 6px;">68160AC1D101129C1B52C5802D402587122306A5156776BD94CA858439F876A4</code>（对应官方发布页当前提供的安装包，下载后可自行用 Get-FileHash 核对）
 </div>
 
+<div class="notice-bar" id="noticeBar">
+  <div class="nb-inner">
+    <span class="nb-dot" aria-hidden="true"></span>
+    <p class="nb-text"><b>站点公告</b>没有 IPv6、也不架服务器，两台电脑还能怎么连？想听听你的想法</p>
+    <button class="nb-more" id="noteEntry" type="button">阅读全文</button>
+    <button class="nb-close" id="noteClose" type="button" aria-label="收起公告">&times;</button>
+  </div>
+</div>
+
 <header class="nav">
   <div class="nav-inner">
     <a class="brand" href="#top"><img class="mark" src="https://awde432.github.io/assets/vimoxPC.ico" alt="" width="28" height="28">ViMoxPC<span class="ver">v1.1.0</span><span class="official-tag">官方站</span></a>
@@ -3289,6 +3298,160 @@ function copyDlCode(){
   });
 })();
 </script>
+
+<!-- ============ 站点公告栏 + 信件 ============ -->
+<style>
+/* 顶部公告条：与 GitHub / Vercel 站点公告同等级的分量，不抢主体 */
+.notice-bar{
+  background:#f4f8fc;border-bottom:1px solid var(--line-strong);
+  font-family:var(--sans);position:relative;z-index:60;
+}
+.notice-bar.is-hidden{display:none}
+.nb-inner{
+  max-width:var(--maxw);margin:0 auto;padding:0 var(--s5);
+  display:flex;align-items:center;gap:12px;min-height:44px;
+}
+.nb-dot{
+  flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--brand);
+  box-shadow:0 0 0 3px rgba(0,120,212,.14);
+}
+.nb-text{
+  margin:0;min-width:0;font-size:.8125rem;line-height:1.5;color:var(--ink-700);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.nb-text b{
+  display:inline-block;margin-right:8px;padding:1px 7px;border-radius:2px;
+  background:var(--brand);color:#fff;font-size:.6875rem;font-weight:700;letter-spacing:.06em;
+  vertical-align:1px;
+}
+.nb-more{
+  flex:0 0 auto;margin-left:auto;padding:0;border:0;background:none;cursor:pointer;
+  font-family:var(--sans);font-size:.8125rem;font-weight:600;color:var(--brand);white-space:nowrap;
+  border-bottom:1px solid transparent;transition:border-color .14s linear,color .14s linear;
+}
+.nb-more:hover{color:var(--brand-deep);border-bottom-color:var(--brand-deep)}
+.nb-close{
+  flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;
+  border:0;background:none;cursor:pointer;color:var(--ink-400);font-size:19px;line-height:1;
+  border-radius:2px;transition:color .14s linear,background-color .14s linear;
+}
+.nb-close:hover{color:var(--ink-800);background:#e7eef6}
+
+@media (max-width:720px){
+  .nb-inner{gap:8px;min-height:42px;padding:0 14px}
+  .nb-text{font-size:.75rem;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .nb-text b{margin-right:6px}
+  .nb-more{font-size:.75rem}
+}
+
+/* 信件弹层：无拟物动画 */
+.note-overlay{position:fixed;inset:0;z-index:9998;display:none}
+.note-overlay.is-show{display:block}
+.note-backdrop{position:absolute;inset:0;background:rgba(9,32,54,.46);opacity:0;transition:opacity .18s linear}
+.note-sheet{
+  position:absolute;left:50%;top:50%;width:min(92vw,660px);max-height:86vh;
+  display:flex;flex-direction:column;background:#fffdf8;border:1px solid #e6ddcc;border-radius:var(--r);
+  box-shadow:0 24px 60px -24px rgba(8,32,60,.55);
+  opacity:0;transform:translate(-50%,-50%) translateY(10px);
+  transition:opacity .2s ease,transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.note-overlay.is-open .note-backdrop{opacity:1}
+.note-overlay.is-open .note-sheet{opacity:1;transform:translate(-50%,-50%) translateY(0)}
+
+.note-head{padding:26px 34px 16px;border-bottom:1px solid #eee4d2}
+.note-kicker{margin:0 0 8px;font-family:var(--mono);font-size:.625rem;letter-spacing:.2em;text-transform:uppercase;color:#a08a63}
+.note-head h2{margin:0;font-family:Georgia,"Songti SC","SimSun",serif;font-size:1.3125rem;font-weight:700;letter-spacing:.04em;color:#22303c}
+.note-body{
+  flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:22px 34px 10px;
+  font-family:Georgia,"Songti SC","SimSun",serif;font-size:.9375rem;line-height:2;color:#33404d;
+}
+.note-body p{margin:0 0 15px}
+.note-body b{color:#0a5ea8;font-weight:700}
+.note-sign{margin:20px 0 0;padding-top:16px;border-top:1px dashed #ded2ba;text-align:right;font-size:.875rem;color:#5a6875;line-height:1.8}
+.note-body::-webkit-scrollbar{width:8px}
+.note-body::-webkit-scrollbar-thumb{background:#dcd2bf;border-radius:8px}
+.note-foot{flex:0 0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 34px 22px}
+.note-hint{flex:1 1 100%;margin:2px 0 0;font-size:.75rem;line-height:1.7;color:var(--ink-500)}
+.note-btn{
+  min-height:40px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--sans);font-size:.875rem;font-weight:600;letter-spacing:.02em;border-radius:var(--r);
+  border:1px solid var(--line-strong);background:#fff;color:var(--ink-700);cursor:pointer;text-decoration:none;
+  transition:background-color .14s linear,border-color .14s linear,color .14s linear;
+}
+.note-btn:hover{background:var(--surface);color:var(--ink-900);border-color:var(--ink-300);text-decoration:none}
+.note-btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.note-btn-primary:hover{background:var(--brand-deep);border-color:var(--brand-deep);color:#fff}
+
+@media (max-width:720px){
+  .note-sheet{width:94vw;max-height:88vh}
+  .note-head{padding:20px 20px 13px}
+  .note-head h2{font-size:1.125rem}
+  .note-body{padding:16px 20px 8px;font-size:.9rem;line-height:1.92}
+  .note-foot{padding:14px 20px 18px}
+  .note-btn{flex:1 1 0;padding:0 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .note-sheet,.note-overlay.is-open .note-sheet{transition-duration:.01s}
+}
+</style>
+
+<div class="note-overlay" id="noteOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+  <div class="note-backdrop" data-note-close></div>
+  <article class="note-sheet">
+    <header class="note-head">
+      <p class="note-kicker">A NOTE TO VISITORS</p>
+      <h2 id="noteTitle">没有 IPv6、也不用服务器，两台相隔很远的电脑还能连上吗？</h2>
+    </header>
+    <div class="note-body" id="noteBody">
+      <p>ViMoxPC 只做一件事：让两台电脑直接连上，画面和操作只在两端之间走，不经过任何第三方的机器。</p>
+      <p>新版本即将推出，目标是让相隔很远的电脑也稳定连上。但内测过程中卡在了一个设计层面的问题上：眼前能走的路只剩两条，而两条都不通。</p>
+      <p><b>第一条，靠 IPv6。</b>两台电脑各有自己的公网地址，能互相找上门。这条路最干净，可用不上：不少宽带至今没给用户 IPv6，只要有一边没有，两台电脑就互相看不见。</p>
+      <p><b>第二条，在中间架一台服务器帮着转。</b>这条也不走：画面全都要从中间过一遍，那条线扛不住；中间那台一出问题，所有人一起断；数据本来只属于两端，多绕一个不相干的地方，既没必要，也不让人放心。</p>
+      <p>于是问题就摆在这儿：既没有 IPv6、也不用服务器，两台相隔很远的电脑，还有没有别的办法真正连上彼此？</p>
+      <p>这个问题想听听大家的。老式对讲机、托人捎的口信、把东西放在双方都知道的地方——背后回答的都是同一件事：怎么让两个够不着的人接上头。所以不必懂技术：你见过的巧办法、家里闲置的设备、朋友之间约定好的某种方式，甚至听着有点怪的想法，都可能是一条线索。</p>
+      <p>不必完整，也不必确认它对不对。怎么想就怎么说。每一条都会看。</p>
+    </div>
+    <footer class="note-foot">
+      <a class="note-btn note-btn-primary" id="noteReply" href="https://github.com/awde432/AWDE432.github.io/discussions" target="_blank" rel="noopener">去讨论区说说</a>
+      <button class="note-btn" type="button" data-note-close>关闭</button>
+      <p class="note-hint">点开是 GitHub 讨论区，用你的 GitHub 账号就能发言，不必懂技术</p>
+    </footer>
+  </article>
+</div>
+
+<script>
+(function(){
+  var ov = document.getElementById('noteOverlay');
+  var openers = [document.getElementById('noteEntry')];
+  var bar = document.getElementById('noticeBar');
+  var barClose = document.getElementById('noteClose');
+  if(!ov) return;
+  var lock = '';
+  function open(){
+    lock = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    ov.classList.add('is-show');
+    ov.setAttribute('aria-hidden','false');
+    void ov.offsetWidth;
+    ov.classList.add('is-open');
+    var b = document.getElementById('noteBody');
+    if(b) b.scrollTop = 0;
+  }
+  function close(){
+    ov.classList.remove('is-open');
+    setTimeout(function(){
+      ov.classList.remove('is-show');
+      ov.setAttribute('aria-hidden','true');
+      document.body.style.overflow = lock;
+    }, 210);
+  }
+  openers.forEach(function(el){ if(el) el.addEventListener('click', function(e){ e.preventDefault(); open(); }); });
+  if(barClose) barClose.addEventListener('click', function(){ if(bar) bar.classList.add('is-hidden'); });
+  ov.addEventListener('click', function(e){ if(e.target.closest('[data-note-close]')) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ov.classList.contains('is-show')) close(); });
+})();
+</script>
+
 </body>
 </html>
 
