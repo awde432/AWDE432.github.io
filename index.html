@@ -2771,7 +2771,14 @@ html.anim-on .brand .mark{border-radius:6px;animation:brandGlow 4.5s ease-in-out
 @media (max-width:900px){.vimox-stage{height:560px}.vimox-floor{width:60%}}
 /* ---------- 下载确认弹窗 ---------- */
 .dl-modal{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:rgba(8,12,20,.72);backdrop-filter:blur(6px);padding:16px}
-.dl-modal.open{display:flex}
+.dl-modal.open{display:flex;animation:dlFadeIn .2s ease both}
+.dl-modal.open>.dl-modal-card{animation:dlRiseIn .26s cubic-bezier(.22,.8,.28,1) both}
+.dl-modal.closing{display:flex;animation:dlFadeOut .16s ease both}
+.dl-modal.closing>.dl-modal-card{animation:dlRiseOut .16s ease both}
+@keyframes dlFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes dlFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes dlRiseIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes dlRiseOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.99)}}
 .dl-modal-card{background:var(--bg,#fff);max-width:680px;width:100%;max-height:88vh;overflow:auto;border-radius:16px;padding:26px 26px 22px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
 .dl-modal-card h3{margin:0 0 10px;font-size:1.35rem}
 .dl-modal-card>p{margin:0 0 12px;line-height:1.7}
@@ -2797,7 +2804,19 @@ html.anim-on .brand .mark{border-radius:6px;animation:brandGlow 4.5s ease-in-out
 .dl-hash{display:block;margin:7px 0;padding:8px 10px;background:#0d1117;color:#e6edf3;font-family:var(--mono);font-size:.72rem;line-height:1.6;word-break:break-all;border-radius:var(--r);user-select:all}
 .dl-modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .dl-modal-actions .btn{flex:1;min-width:200px;text-align:center}
-.dll-list{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+.dll-modal-card{display:flex;flex-direction:column;overflow:hidden}
+.dll-scroll-wrap{position:relative;display:flex;flex:1 1 auto;min-height:0;margin:14px 0 6px}
+.dll-list{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;max-height:min(46vh,360px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(20,40,70,.22) transparent}
+.dll-list::-webkit-scrollbar{width:8px}
+.dll-list::-webkit-scrollbar-track{background:transparent}
+.dll-list::-webkit-scrollbar-thumb{background:rgba(20,40,70,.18);border-radius:6px}
+.dll-list::-webkit-scrollbar-thumb:hover{background:rgba(20,40,70,.32)}
+.dll-fade{position:absolute;left:0;right:0;height:33px;pointer-events:none;opacity:0;transition:opacity .24s ease;z-index:2}
+.dll-fade-top{top:0;background:linear-gradient(to bottom,rgba(251,252,253,.98) 8%,rgba(251,252,253,0) 100%)}
+.dll-fade-bot{bottom:0;background:linear-gradient(to top,rgba(251,252,253,.98) 8%,rgba(251,252,253,0) 100%)}
+.dll-scroll-wrap.show-top .dll-fade-top{opacity:1}
+.dll-scroll-wrap.show-bot .dll-fade-bot{opacity:1}
+@media (prefers-reduced-motion:reduce){.dll-fade,.dll-detail,.dl-modal,.dl-modal-card{transition:none!important;animation:none!important}}
 .dll-toolbar{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap;margin:0 0 var(--s3);padding:0 2px}
 .dll-all{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--ink-700);cursor:pointer;user-select:none}
 .dll-all input{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
@@ -2814,8 +2833,8 @@ html.anim-on .brand .mark{border-radius:6px;animation:brandGlow 4.5s ease-in-out
 .dll-kebab span{display:block;width:13px;height:2px;background:var(--ink-400);border-radius:1px;transition:background .15s}
 .dll-kebab:hover{background:var(--surface);border-color:var(--line-strong)}
 .dll-kebab.on span{background:var(--brand)}
-.dll-detail{grid-column:1 / -1;display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
-.dll-detail.open{display:block}
+.dll-detail{grid-column:1 / -1;display:block;max-height:0;overflow:hidden;opacity:0;margin-top:0;padding-top:0;border-top:1px dashed transparent;transition:max-height .3s cubic-bezier(.3,.85,.3,1),opacity .22s ease,margin-top .3s ease,padding-top .3s ease}
+.dll-detail.open{opacity:1;margin-top:12px;padding-top:12px;border-top-color:var(--line)}
 .dll-detail dl{margin:0;display:grid;grid-template-columns:5.5em 1fr;gap:6px var(--s3);font-size:.84rem}
 .dll-detail dt{color:var(--ink-500);white-space:nowrap}
 .dll-detail dd{margin:0;color:var(--ink-700);line-height:1.65;word-break:break-word}
@@ -2827,7 +2846,7 @@ html.anim-on .brand .mark{border-radius:6px;animation:brandGlow 4.5s ease-in-out
 .dll-item input{accent-color:#3c6edc;margin-top:3px;flex:none}
 .dll-item .dll-name{font-weight:700;font-size:.95rem;display:block}
 .dll-item .dll-desc{display:block;font-size:.82rem;color:var(--muted,#666);line-height:1.6;margin-top:3px}
-@media (max-width:520px){.dl-modal-card{padding:20px 16px}.dl-code pre{font-size:.7rem}}
+@media (max-width:520px){.dl-modal-card{padding:20px 16px}.dl-code pre{font-size:.7rem}.dl-modal-actions .btn{min-width:0}.dll-list{max-height:min(44vh,300px)}}
 </style>
 <script>
 (function(){
@@ -3075,7 +3094,7 @@ print("\n完成: %s (%.2f MB, %.1f 秒)" % (FILE, size / 1e6, time.time() - star
 </div>
 
 <div class="dl-modal" id="dllModal" onclick="if(event.target===this)closeDllModal()">
-  <div class="dl-modal-card">
+  <div class="dl-modal-card dll-modal-card">
     <h3>DLL 总下载处</h3>
     <p>扩展按需下载：勾选一个或多个后点「下载选中」，拿到 .dll 文件在程序「更多服务」页面拖入即可添加。扩展与主程序相互独立，更新扩展不必重装主程序。</p>
     <div class="dll-toolbar">
@@ -3083,8 +3102,12 @@ print("\n完成: %s (%.2f MB, %.1f 秒)" % (FILE, size / 1e6, time.time() - star
       <span class="dll-count" id="dllCount">已选 0 项</span>
       <span class="dll-req">需 ViMoxPC <b>1.1.0</b> 或 1.1.0 以上</span>
     </div>
-    <div class="dll-list" id="dllList">
-      <p class="dll-tip">正在获取扩展清单…</p>
+    <div class="dll-scroll-wrap" id="dllScrollWrap">
+      <div class="dll-list" id="dllList">
+        <p class="dll-tip">正在获取扩展清单…</p>
+      </div>
+      <div class="dll-fade dll-fade-top"></div>
+      <div class="dll-fade dll-fade-bot"></div>
     </div>
     <div class="dl-modal-actions">
       <a class="btn btn-ghost" href="#" onclick="closeDllModal()">关闭</a>
@@ -3101,9 +3124,25 @@ var _dllData = null;
 var DLL_DIR_API = 'https://api.github.com/repos/awde432/AWDE432.github.io/contents/ext';
 var DLL_MIN_DEFAULT = '1.1.0';
 
+var DLL_FALLBACK = {
+  "min_client_version": "1.1.0",
+  "items": []
+};
+
+var DLL_MIRRORS = [
+  'ext/manifest.json',
+  'https://cdn.jsdelivr.net/gh/awde432/AWDE432.github.io@main/ext/manifest.json',
+  'https://gh-proxy.com/https://raw.githubusercontent.com/awde432/AWDE432.github.io/main/ext/manifest.json'
+];
+
 function openDllModal(e){
   if(e){e.preventDefault();}
-  document.getElementById('dllModal').classList.add('open');
+  var m = document.getElementById('dllModal');
+  m.classList.remove('closing');
+  m.classList.add('open');
+  var box = document.getElementById('dllList');
+  if(box){ box.scrollTop = 0; }
+  dllScrollState();
   if(!_dllData){ loadDllList(); }
 }
 
@@ -3118,31 +3157,105 @@ function dllSize(n){
   return (n/1048576).toFixed(2) + ' MB';
 }
 
-function loadDllList(){
+function dllScrollState(){
+  var wrap = document.getElementById('dllScrollWrap');
   var box = document.getElementById('dllList');
-  box.innerHTML = '<p class="dll-tip">正在获取扩展清单…</p>';
-  fetch('ext/manifest.json?t=' + Date.now(), {cache:'no-store'})
-    .then(function(r){ if(!r.ok){ throw new Error('HTTP ' + r.status); } return r.json(); })
+  if(!wrap || !box){ return; }
+  var top = box.scrollTop;
+  var max = box.scrollHeight - box.clientHeight;
+  if(top > 2){ wrap.classList.add('show-top'); } else { wrap.classList.remove('show-top'); }
+  if(max > 2 && top < max - 2){ wrap.classList.add('show-bot'); } else { wrap.classList.remove('show-bot'); }
+}
+
+(function(){
+  var box = document.getElementById('dllList');
+  if(box){ box.addEventListener('scroll', dllScrollState, {passive:true}); }
+  window.addEventListener('resize', dllScrollState);
+  if(document.fonts && document.fonts.ready && document.fonts.ready.then){ document.fonts.ready.then(dllScrollState); }
+})();
+
+function loadDllList(){
+  if(!_dllData){ useFallbackDll(); }
+  fetchDllManifest(0);
+}
+
+function useFallbackDll(){
+  var f = DLL_FALLBACK;
+  if(!f || !f.items || !f.items.length){ return; }
+  _dllData = {min: f.min_client_version || DLL_MIN_DEFAULT, items: f.items.slice(), builtin: true};
+  renderDllList();
+}
+
+function dllItemsEqual(a, b){
+  if(!a || !b || a.length !== b.length){ return false; }
+  for(var i = 0; i < a.length; i++){
+    if(String(a[i].file) !== String(b[i].file) || a[i].size !== b[i].size || String(a[i].sha256 || '') !== String(b[i].sha256 || '')){ return false; }
+  }
+  return true;
+}
+
+function dllFetchJson(url, ms){
+  return new Promise(function(resolve, reject){
+    var settled = false;
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = setTimeout(function(){
+      if(settled){ return; }
+      settled = true;
+      if(ctl){ try{ ctl.abort(); }catch(e){} }
+      reject(new Error('timeout'));
+    }, ms);
+    var opt = {cache: 'no-store'};
+    if(ctl){ opt.signal = ctl.signal; }
+    fetch(url, opt).then(function(r){
+      if(!r.ok){ throw new Error('HTTP ' + r.status); }
+      return r.json();
+    }).then(function(j){
+      if(settled){ return; }
+      settled = true; clearTimeout(timer); resolve(j);
+    }, function(e){
+      if(settled){ return; }
+      settled = true; clearTimeout(timer); reject(e);
+    });
+  });
+}
+
+function fetchDllManifest(idx){
+  if(idx >= DLL_MIRRORS.length){
+    if(!_dllData){
+      _dllData = {min: DLL_MIN_DEFAULT, items: [], builtin: true};
+      renderDllList();
+    }
+    return;
+  }
+  var url = DLL_MIRRORS[idx];
+  dllFetchJson(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), 6000)
     .then(function(m){
       var items = (m && m.items) ? m.items.slice() : [];
       var minV = (m && m.min_client_version) ? m.min_client_version : DLL_MIN_DEFAULT;
-      return scanDllDir().then(function(found){
-        var have = {};
-        items.forEach(function(it){ have[String(it.file).toLowerCase()] = 1; });
-        found.forEach(function(f){
-          var stem = f.file.replace(/\.[^.]+$/, '');
-          if(!have[f.file.toLowerCase()]){
-            items.push({service:stem, file:f.file, name:stem, size:f.size, desc:'', sha256:''});
-          }
-        });
-        _dllData = {min: minV, items: items};
+      if(_dllData && dllItemsEqual(_dllData.items, items)){
+        _dllData.min = minV;
+        _dllData.builtin = false;
+      } else {
+        _dllData = {min: minV, items: items, builtin: false};
         renderDllList();
-      });
+      }
+      if(items.length){ scanDllDir().then(mergeDllScan); }
     })
-    .catch(function(err){
-      _dllData = null;
-      box.innerHTML = '<p class="dll-tip">扩展清单获取失败（' + dllEsc(err && err.message ? err.message : err) + '）。请检查网络后刷新页面重试。</p>';
-    });
+    .catch(function(){ fetchDllManifest(idx + 1); });
+}
+
+function mergeDllScan(found){
+  if(!_dllData || !found || !found.length){ return; }
+  var have = {}, added = 0;
+  _dllData.items.forEach(function(it){ have[String(it.file).toLowerCase()] = 1; });
+  found.forEach(function(f){
+    if(!have[f.file.toLowerCase()]){
+      var stem = f.file.replace(/\.[^.]+$/, '');
+      _dllData.items.push({service: stem, file: f.file, name: stem, size: f.size, desc: '', sha256: ''});
+      have[f.file.toLowerCase()] = 1; added++;
+    }
+  });
+  if(added){ renderDllList(); }
 }
 
 function scanDllDir(){
@@ -3174,14 +3287,19 @@ function renderDllList(){
   });
   box.innerHTML = h.join('');
   updateDllCount();
+  dllScrollState();
 }
 
 function toggleDllDetail(i, btn){
   var d = document.getElementById('dllDetail' + i);
   if(!d){ return; }
   if(d.classList.contains('open')){
+    var cur = d.scrollHeight;
+    d.style.maxHeight = cur + 'px';
     d.classList.remove('open');
     btn.classList.remove('on');
+    requestAnimationFrame(function(){ d.style.maxHeight = '0px'; });
+    setTimeout(dllScrollState, 320);
     return;
   }
   if(!d.innerHTML){
@@ -3197,6 +3315,11 @@ function toggleDllDetail(i, btn){
   }
   d.classList.add('open');
   btn.classList.add('on');
+  d.style.maxHeight = '0px';
+  void d.offsetHeight;
+  d.style.maxHeight = d.scrollHeight + 'px';
+  if(d._t){ clearTimeout(d._t); }
+  d._t = setTimeout(function(){ if(d.classList.contains('open')){ d.style.maxHeight = 'none'; } dllScrollState(); }, 340);
 }
 
 function updateDllCount(){
@@ -3232,7 +3355,13 @@ function dllDownloadSelected(){
     }, k * 500);
   });
 }
-function closeDllModal(){ document.getElementById('dllModal').classList.remove('open'); }
+function closeDllModal(){
+  var m = document.getElementById('dllModal');
+  if(!m || !m.classList.contains('open')){ return; }
+  m.classList.remove('open');
+  m.classList.add('closing');
+  setTimeout(function(){ m.classList.remove('closing'); }, 180);
+}
 function copyDlCode(){
   var txt = document.getElementById('dlCode').innerText;
   function ok(){
