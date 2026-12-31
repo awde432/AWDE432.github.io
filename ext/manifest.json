@@ -1,43 +1,6 @@
 {
   "min_client_version": "1.1.0",
   "note": "需 ViMoxPC 1.1.0 或 1.1.0 以上版本",
-  "updated": "2026-12-31",
-  "items": [
-    {
-      "service": "VxBurn",
-      "file": "VxBurn.dll",
-      "name": "烤机测试",
-      "version": "1.1.0",
-      "desc": "CPU 满载压力测试与跑分。轻载/标准/压力三档强度，实时显示占用率、温度、有效频率，单核全核分别评分；GPU 渲染压力单独计分，可中途紧急停止。",
-      "size": 322560,
-      "sha256": "9f35586e8d7801438c6e6d734d7a9b4be43bd68bbad3b18642cc9956fc8c0fb4"
-    },
-    {
-      "service": "VxRename",
-      "file": "VxRename.dll",
-      "name": "批量重命名",
-      "version": "1.1.0",
-      "desc": "按规则批量改名。支持前后缀、序号、查找替换与扩展名过滤，执行前先预览命名结果，确认后一次性提交。",
-      "size": 259584,
-      "sha256": "61c9f5a9ff645d6ac987f9db8e474c30fe8fa8aa9864733cef8224a84b0f9ca6"
-    },
-    {
-      "service": "VxMemOpt",
-      "file": "VxMemOpt.dll",
-      "name": "内存优化",
-      "version": "1.1.0",
-      "desc": "一键回收内存。清理工作集、系统缓存与待机列表，列出占用最高的进程，操作前后对比可用内存与释放量。",
-      "size": 248832,
-      "sha256": "398a6781b57b386c08d3f9cb3863c34e87d70c28879a0f0fb261b027c2babe9c"
-    },
-    {
-      "service": "SetupBuilder",
-      "file": "SetupBuilder.dll",
-      "name": "安装包制作器",
-      "version": "2.0.0",
-      "desc": "图形化制作 Windows 安装包。按页面配置向导元素与要释放的文件，一键生成单文件安装程序 exe，内嵌卸载程序，目标机无需安装 Python。",
-      "size": 994816,
-      "sha256": "c28f76c472d55c0dd2585addb435517b46c32451a88cad56452b639d36a3028c"
-    }
-  ]
+  "updated": "2027-01-01",
+  "items": []
 }
