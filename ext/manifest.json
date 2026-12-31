@@ -29,6 +29,15 @@
       "desc": "一键回收内存。清理工作集、系统缓存与待机列表，列出占用最高的进程，操作前后对比可用内存与释放量。",
       "size": 248832,
       "sha256": "398a6781b57b386c08d3f9cb3863c34e87d70c28879a0f0fb261b027c2babe9c"
+    },
+    {
+      "service": "SetupBuilder",
+      "file": "SetupBuilder.dll",
+      "name": "安装包制作器",
+      "version": "2.0.0",
+      "desc": "图形化制作 Windows 安装包。按页面配置向导元素与要释放的文件，一键生成单文件安装程序 exe，内嵌卸载程序，目标机无需安装 Python。",
+      "size": 994816,
+      "sha256": "c28f76c472d55c0dd2585addb435517b46c32451a88cad56452b639d36a3028c"
     }
   ]
 }
