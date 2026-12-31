@@ -1717,7 +1717,7 @@ p{margin:0 0 var(--s3)}
         <h3>3. 扩展服务（自定义 DLL）使用说明</h3>
         <p>扩展服务是未内置进 ViMoxPC 的补充功能，以 DLL 扩展包形式提供，用于保持主程序精简、更新更快。</p>
         <h4>一、添加扩展</h4>
-        <p><b>当前状态：暂无可下载的扩展 DLL。</b>扩展功能仍保留在软件内，但目前没有公开发布的版本，开发者正在寻求思路；恢复提供后会更新至「DLL 总下载处」，此处仅说明日后恢复时的用法。</p>
+        <p><b>当前状态：已恢复提供。</b>扩展功能仍保留在软件内，现有官方扩展可从「DLL 总下载处」按需勾选下载，每个扩展都会标注所需的最低客户端版本，请先确认主程序版本满足要求再下载。</p>
         <ul>
         <li>从官方渠道取得扩展包 DLL 后，在「更多服务」页面找到“添加扩展”卡片，将 DLL 拖入即可。</li>
         <li>拖入后程序会立即从公开白名单仓库拉取名单并进行 SHA256 校验，校验通过才会登记并启动该扩展；未通过校验的 DLL 不会被登记，校验失败会明确提示原因（如“不在白名单”“签名不匹配”“白名单拉取失败”等）。</li>
@@ -2798,6 +2798,29 @@ html.anim-on .brand .mark{border-radius:6px;animation:brandGlow 4.5s ease-in-out
 .dl-modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .dl-modal-actions .btn{flex:1;min-width:200px;text-align:center}
 .dll-list{display:flex;flex-direction:column;gap:10px;margin:14px 0 6px}
+.dll-toolbar{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap;margin:0 0 var(--s3);padding:0 2px}
+.dll-all{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--ink-700);cursor:pointer;user-select:none}
+.dll-all input{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
+.dll-count{font-size:.85rem;color:var(--ink-500)}
+.dll-req{margin-left:auto;font-size:.8rem;color:var(--brand-ink);background:var(--brand-050);border:1px solid var(--brand-200);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.dll-tip{margin:0;padding:var(--s4);line-height:1.8;color:var(--ink-500);font-size:.9rem}
+.dll-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 var(--s3);border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--white);transition:border-color .15s,box-shadow .15s}
+.dll-row:hover{border-color:var(--line-strong);box-shadow:0 2px 10px rgba(10,94,168,.06)}
+.dll-main{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
+.dll-main input{width:16px;height:16px;accent-color:var(--brand);flex:0 0 auto;cursor:pointer}
+.dll-name{font-size:.95rem;color:var(--ink-900);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dll-size{font-size:.78rem;color:var(--ink-400);font-family:var(--mono);flex:0 0 auto}
+.dll-kebab{width:30px;height:30px;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer;padding:0;flex:0 0 auto}
+.dll-kebab span{display:block;width:13px;height:2px;background:var(--ink-400);border-radius:1px;transition:background .15s}
+.dll-kebab:hover{background:var(--surface);border-color:var(--line-strong)}
+.dll-kebab.on span{background:var(--brand)}
+.dll-detail{grid-column:1 / -1;display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.dll-detail.open{display:block}
+.dll-detail dl{margin:0;display:grid;grid-template-columns:5.5em 1fr;gap:6px var(--s3);font-size:.84rem}
+.dll-detail dt{color:var(--ink-500);white-space:nowrap}
+.dll-detail dd{margin:0;color:var(--ink-700);line-height:1.65;word-break:break-word}
+.dll-detail code{font-family:var(--mono);font-size:.74rem;color:var(--ink-600);word-break:break-all}
+@media (max-width:520px){.dll-req{margin-left:0;width:100%}.dll-name{white-space:normal}}
 .dll-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid rgba(0,0,0,.12);border-radius:12px;cursor:pointer;background:rgba(255,255,255,.6);transition:border-color .15s,background .15s}
 .dll-item:hover{border-color:rgba(60,110,220,.5)}
 .dll-item:has(input:checked){border-color:rgba(60,110,220,.85);background:rgba(60,110,220,.08)}
@@ -3054,22 +3077,161 @@ print("\n完成: %s (%.2f MB, %.1f 秒)" % (FILE, size / 1e6, time.time() - star
 <div class="dl-modal" id="dllModal" onclick="if(event.target===this)closeDllModal()">
   <div class="dl-modal-card">
     <h3>DLL 总下载处</h3>
-    <p>暂时没有 DLL 下载。开发者正在寻求思路，后续扩展会更新到此处。</p>
-    <div class="dll-list">
-      <p class="dll-empty" style="padding:var(--s4);line-height:1.8;color:var(--muted)">当前没有可下载的 DLL。</p>
+    <p>扩展按需下载：勾选一个或多个后点「下载选中」，拿到 .dll 文件在程序「更多服务」页面拖入即可添加。扩展与主程序相互独立，更新扩展不必重装主程序。</p>
+    <div class="dll-toolbar">
+      <label class="dll-all"><input type="checkbox" id="dllAll" onchange="toggleDllAll(this)"><span>全选</span></label>
+      <span class="dll-count" id="dllCount">已选 0 项</span>
+      <span class="dll-req">需 ViMoxPC <b>1.1.0</b> 或 1.1.0 以上</span>
+    </div>
+    <div class="dll-list" id="dllList">
+      <p class="dll-tip">正在获取扩展清单…</p>
     </div>
     <div class="dl-modal-actions">
       <a class="btn btn-ghost" href="#" onclick="closeDllModal()">关闭</a>
-      <a class="btn btn-primary" href="#" aria-disabled="true" style="opacity:.5;cursor:not-allowed" onclick="event.preventDefault();alert('暂时没有可下载的 DLL，开发者正在寻求思路。')">下载</a>
+      <a class="btn btn-primary" href="#" onclick="dllDownloadSelected()">下载选中</a>
     </div>
-    <p class="dl-modal-legal">说明：扩展 DLL 暂无发布版本。恢复提供时，仅支持从本页官方渠道获取，请勿使用来源不明的 DLL 文件。</p>
+    <p class="dl-modal-legal">说明：扩展 DLL 仅支持从本页官方渠道获取。下载后程序会从公开白名单仓库拉取名单并按 SHA256 校验，未通过校验的 DLL 一律拒绝加载；来源不明的 DLL 请勿拖入。</p>
   </div>
 </div>
 
 <script>
 function openDlModal(e){ if(e){e.preventDefault();} document.getElementById('dlModal').classList.add('open'); }
 function closeDlModal(){ document.getElementById('dlModal').classList.remove('open'); }
-function openDllModal(e){ if(e){e.preventDefault();} document.getElementById('dllModal').classList.add('open'); }
+var _dllData = null;
+var DLL_DIR_API = 'https://api.github.com/repos/awde432/AWDE432.github.io/contents/ext';
+var DLL_MIN_DEFAULT = '1.1.0';
+
+function openDllModal(e){
+  if(e){e.preventDefault();}
+  document.getElementById('dllModal').classList.add('open');
+  if(!_dllData){ loadDllList(); }
+}
+
+function dllEsc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function dllSize(n){
+  if(!n || n < 0){ return '—'; }
+  if(n < 1024){ return n + ' B'; }
+  if(n < 1048576){ return (n/1024).toFixed(0) + ' KB'; }
+  return (n/1048576).toFixed(2) + ' MB';
+}
+
+function loadDllList(){
+  var box = document.getElementById('dllList');
+  box.innerHTML = '<p class="dll-tip">正在获取扩展清单…</p>';
+  fetch('ext/manifest.json?t=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ if(!r.ok){ throw new Error('HTTP ' + r.status); } return r.json(); })
+    .then(function(m){
+      var items = (m && m.items) ? m.items.slice() : [];
+      var minV = (m && m.min_client_version) ? m.min_client_version : DLL_MIN_DEFAULT;
+      return scanDllDir().then(function(found){
+        var have = {};
+        items.forEach(function(it){ have[String(it.file).toLowerCase()] = 1; });
+        found.forEach(function(f){
+          var stem = f.file.replace(/\.[^.]+$/, '');
+          if(!have[f.file.toLowerCase()]){
+            items.push({service:stem, file:f.file, name:stem, size:f.size, desc:'', sha256:''});
+          }
+        });
+        _dllData = {min: minV, items: items};
+        renderDllList();
+      });
+    })
+    .catch(function(err){
+      _dllData = null;
+      box.innerHTML = '<p class="dll-tip">扩展清单获取失败（' + dllEsc(err && err.message ? err.message : err) + '）。请检查网络后刷新页面重试。</p>';
+    });
+}
+
+function scanDllDir(){
+  return fetch(DLL_DIR_API, {cache:'no-store'})
+    .then(function(r){ if(!r.ok){ return []; } return r.json(); })
+    .then(function(arr){
+      if(!Array.isArray(arr)){ return []; }
+      return arr.filter(function(x){ return /\.dll$/i.test(x.name); })
+                .map(function(x){ return {file:x.name, size:x.size}; });
+    })
+    .catch(function(){ return []; });
+}
+
+function renderDllList(){
+  var box = document.getElementById('dllList');
+  var m = _dllData;
+  if(!m || !m.items.length){
+    box.innerHTML = '<p class="dll-tip">当前没有可下载的 DLL。</p>';
+    updateDllCount();
+    return;
+  }
+  var h = [];
+  m.items.forEach(function(it, i){
+    h.push('<div class="dll-row">');
+    h.push('<label class="dll-main"><input type="checkbox" class="dll-cb" value="' + i + '" onchange="updateDllCount()"><span class="dll-name">' + dllEsc(it.name || it.file) + '</span><span class="dll-size">' + dllSize(it.size) + '</span></label>');
+    h.push('<button type="button" class="dll-kebab" title="查看详情" aria-label="查看详情" onclick="toggleDllDetail(' + i + ', this)"><span></span><span></span><span></span></button>');
+    h.push('<div class="dll-detail" id="dllDetail' + i + '"></div>');
+    h.push('</div>');
+  });
+  box.innerHTML = h.join('');
+  updateDllCount();
+}
+
+function toggleDllDetail(i, btn){
+  var d = document.getElementById('dllDetail' + i);
+  if(!d){ return; }
+  if(d.classList.contains('open')){
+    d.classList.remove('open');
+    btn.classList.remove('on');
+    return;
+  }
+  if(!d.innerHTML){
+    var it = _dllData.items[i];
+    var min = _dllData.min || DLL_MIN_DEFAULT;
+    var rows = [];
+    rows.push('<dt>介绍</dt><dd>' + (it.desc ? dllEsc(it.desc) : '暂无说明') + '</dd>');
+    rows.push('<dt>大小</dt><dd>' + dllSize(it.size) + '</dd>');
+    rows.push('<dt>客户端版本</dt><dd>需 ViMoxPC <b>' + dllEsc(min) + '</b> 或 ' + dllEsc(min) + ' 以上</dd>');
+    rows.push('<dt>文件名</dt><dd>' + dllEsc(it.file) + '</dd>');
+    if(it.sha256){ rows.push('<dt>SHA256</dt><dd><code>' + dllEsc(it.sha256) + '</code></dd>'); }
+    d.innerHTML = '<dl>' + rows.join('') + '</dl>';
+  }
+  d.classList.add('open');
+  btn.classList.add('on');
+}
+
+function updateDllCount(){
+  var n = document.querySelectorAll('.dll-cb:checked').length;
+  var all = document.querySelectorAll('.dll-cb').length;
+  var el = document.getElementById('dllCount');
+  if(el){ el.textContent = '已选 ' + n + ' / ' + all + ' 项'; }
+  var a = document.getElementById('dllAll');
+  if(a){ a.checked = (all > 0 && n === all); }
+}
+
+function toggleDllAll(cb){
+  var list = document.querySelectorAll('.dll-cb');
+  for(var i = 0; i < list.length; i++){ list[i].checked = cb.checked; }
+  updateDllCount();
+}
+
+function dllDownloadSelected(){
+  if(!_dllData || !_dllData.items || !_dllData.items.length){ alert('扩展清单尚未加载完成。'); return; }
+  var cbs = document.querySelectorAll('.dll-cb:checked');
+  if(!cbs.length){ alert('请先勾选要下载的扩展。'); return; }
+  var arr = [];
+  for(var i = 0; i < cbs.length; i++){ arr.push(_dllData.items[parseInt(cbs[i].value, 10)]); }
+  arr.forEach(function(it, k){
+    setTimeout(function(){
+      var a = document.createElement('a');
+      a.href = 'ext/' + encodeURIComponent(it.file);
+      a.download = it.file;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }, k * 500);
+  });
+}
 function closeDllModal(){ document.getElementById('dllModal').classList.remove('open'); }
 function copyDlCode(){
   var txt = document.getElementById('dlCode').innerText;
