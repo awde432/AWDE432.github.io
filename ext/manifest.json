@@ -2,5 +2,24 @@
   "min_client_version": "1.1.0",
   "note": "需 ViMoxPC 1.1.0 或 1.1.0 以上版本",
   "updated": "2027-01-01",
-  "items": []
+  "items": [
+    {
+      "service": "VxBurn",
+      "file": "VxBurn.dll",
+      "name": "烤机测试",
+      "version": "2.0.0",
+      "desc": "CPU 满载压力测试与跑分。轻载/标准/压力三档强度，实时显示占用率、温度、有效频率，单核全核分别评分；GPU 渲染压力单独计分，可中途紧急停止。启动时展示扩展专属条款，需确认后使用。",
+      "size": 349184,
+      "sha256": "2bdc3e9d68734f4f1e5302a749b5afc3980eef9b94dbfc33c05d43b525d841b7"
+    },
+    {
+      "service": "SetupBuilder",
+      "file": "SetupBuilder.dll",
+      "name": "安装包制作器",
+      "version": "2.0.0",
+      "desc": "图形化制作 Windows 安装包。按页面配置向导元素与要释放的文件，一键生成单文件安装程序 exe，内嵌卸载程序，目标机无需安装 Python。启动时展示扩展专属条款，需确认后使用。",
+      "size": 876032,
+      "sha256": "f4b90185a6ab10e406730e0a1de90dcb2923b425a77be0564559a4ca6c30bf8a"
+    }
+  ]
 }
